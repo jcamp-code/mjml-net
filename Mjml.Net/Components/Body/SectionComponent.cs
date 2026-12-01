@@ -59,6 +59,9 @@ public partial class SectionComponent : BodyComponentBase
     [Bind("full-width")]
     public string? FullWidth;
 
+    [Bind("gutter", BindType.PixelsOrPercent)]
+    public string? Gutter;
+
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "20px 0";
 
@@ -448,7 +451,8 @@ public partial class SectionComponent : BodyComponentBase
                         .Attr("align", child.GetAttribute("align"))
                         .Classes(child.GetAttribute("css-class"), "outlook")
                         .Style("vertical-align", child.GetAttribute("vertical-align"))
-                        .Style("width", child is ColumnComponent column ? column.GetWidthAsPixel() : $"{child.ActualWidth}px");
+                        .Style("width", child is ColumnComponent column ? column.GetWidthAsPixel() : $"{child.ActualWidth}px")
+                        .Style("padding", (child as ColumnComponent)?.GetOutlookGutterPadding());
                 }
                 renderer.EndConditional("<![endif]-->");
 

@@ -16,6 +16,11 @@ public sealed record MediaQuery(string ClassName, string Rule) : GlobalData
     {
         return new MediaQuery(className, FormattableString.Invariant($"{{\r\nwidth:{width} !important;\r\nmax-width: {width};\r\n}}"));
     }
+
+    public static MediaQuery Padding(string className, string padding)
+    {
+        return new MediaQuery(className, $"{{\r\npadding: {padding} !important;\r\n}}");
+    }
 }
 
 public sealed class StyleHelper : IHelper
