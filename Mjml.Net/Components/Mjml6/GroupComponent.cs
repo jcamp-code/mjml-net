@@ -16,11 +16,20 @@ public partial class GroupComponent : BodyComponentBase
 
     public override string ComponentName => "mj-group";
 
+    [Bind("aria-label")]
+    public string? AriaLabel;
+
+    [Bind("aria-roledescription")]
+    public string? AriaRoledescription;
+
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
 
     [Bind("direction", BindType.Direction)]
     public string? Direction;
+
+    [Bind("role")]
+    public string? Role;
 
     [Bind("vertical-align", BindType.VerticalAlign)]
     public string? VerticalAlign;
@@ -66,6 +75,9 @@ public partial class GroupComponent : BodyComponentBase
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
         renderer.StartElement("div") // Style div
+            .Attr("role", Role)
+            .Attr("aria-label", AriaLabel)
+            .Attr("aria-roledescription", AriaRoledescription)
             .Class(GetColumnClass(context))
             .Class(CssClass)
             .Style("font-size", "0")

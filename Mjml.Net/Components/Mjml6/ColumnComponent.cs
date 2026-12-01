@@ -18,6 +18,12 @@ public partial class ColumnComponent : BodyComponentBase
 
     public override string ComponentName => "mj-column";
 
+    [Bind("aria-label")]
+    public string? AriaLabel;
+
+    [Bind("aria-roledescription")]
+    public string? AriaRoledescription;
+
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
 
@@ -80,6 +86,9 @@ public partial class ColumnComponent : BodyComponentBase
 
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
+
+    [Bind("role")]
+    public string? Role;
 
     [Bind("vertical-align", BindType.VerticalAlign)]
     public string VerticalAlign = "top";
@@ -227,7 +236,9 @@ public partial class ColumnComponent : BodyComponentBase
             .Attr("cellpadding", "0")
             .Attr("cellspacing", "0")
             .Attr("width", "100%")
-            .Attr("role", "none");
+            .Attr("role", Role ?? "none")
+            .Attr("aria-label", AriaLabel)
+            .Attr("aria-roledescription", AriaRoledescription);
 
         if (HasGutter())
         {

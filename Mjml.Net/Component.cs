@@ -60,6 +60,29 @@ public abstract class Component : IComponent
         }
     }
 
+    protected string GetRawText()
+    {
+        if (childInput == null)
+        {
+            return string.Empty;
+        }
+
+        var sb = DefaultPools.StringBuilders.Get();
+        try
+        {
+            foreach (var child in childInput)
+            {
+                child.AppendTo(sb);
+            }
+
+            return sb.ToString();
+        }
+        finally
+        {
+            DefaultPools.StringBuilders.Return(sb);
+        }
+    }
+
     public virtual void AddInheritingAttributes(Action<string, string?> add)
     {
     }

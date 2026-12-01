@@ -18,6 +18,9 @@ public partial class DividerComponent : BodyComponentBase
     [Bind("align", BindType.Align)]
     public string Align = "center";
 
+    [Bind("aria-hidden")]
+    public string? AriaHidden;
+
     [Bind("border-color", BindType.Color)]
     public string BorderColor = "#000000";
 
@@ -29,6 +32,9 @@ public partial class DividerComponent : BodyComponentBase
 
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
+
+    [Bind("container-border-radius")]
+    public string? ContainerBorderRadius;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "10px 25px";
@@ -58,6 +64,7 @@ public partial class DividerComponent : BodyComponentBase
         if (!context.SupportOutlookClassic)
         {
             renderer.StartElement("hr", true)
+                .Attr("aria-hidden", AriaHidden == "true" ? "true" : null)
                 .Style("border", "0")
                 .Style("border-top", borderSetting)
                 .Style("background", "0")
@@ -70,6 +77,7 @@ public partial class DividerComponent : BodyComponentBase
 
         renderer.StartElement("table")
             .Attr("align", Align)
+            .Attr("aria-hidden", AriaHidden == "true" ? "true" : null)
             .Attr("border", "0")
             .Attr("cellpadding", "0")
             .Attr("cellspacing", "0")

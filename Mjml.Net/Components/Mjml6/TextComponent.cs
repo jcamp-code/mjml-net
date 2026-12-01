@@ -25,6 +25,9 @@ public partial class TextComponent : BodyComponentBase
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
 
+    [Bind("container-border-radius")]
+    public string? ContainerBorderRadius;
+
     [Bind("font-family")]
     public string FontFamily = "Ubuntu, sans-serif";
 
@@ -45,6 +48,9 @@ public partial class TextComponent : BodyComponentBase
 
     [Bind("line-height", BindType.PixelsOrPercentOrNone)]
     public string LineHeight = "150%";
+
+    [Bind("normalize-elements")]
+    public string? NormalizeElements;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "10px 25px";
@@ -74,9 +80,17 @@ public partial class TextComponent : BodyComponentBase
     {
         var height = Height;
 
+        var normalizeElements = ListNormalizer.ParseElements(NormalizeElements);
+
+        if (normalizeElements != ListElements.None)
+        {
+            // Outlook needs extra styles for the normalized lists, which MJML 6 adds once.
+            context.SetGlobalData("normalize-elements", new DeferredHeadRaw(ListNormalizer.RenderHeadStyle), true);
+        }
+
         if (string.IsNullOrEmpty(height))
         {
-            RenderTextContent(renderer);
+            RenderTextContent(renderer, normalizeElements);
         }
         else
         {
@@ -96,7 +110,7 @@ public partial class TextComponent : BodyComponentBase
             }
             renderer.EndConditional("<![endif]-->");
 
-            RenderTextContent(renderer);
+            RenderTextContent(renderer, normalizeElements);
 
             renderer.StartConditional("<!--[if mso]>");
             {
@@ -108,9 +122,10 @@ public partial class TextComponent : BodyComponentBase
         }
     }
 
-    private void RenderTextContent(IHtmlRenderer renderer)
+    private void RenderTextContent(IHtmlRenderer renderer, ListElements normalizeElements)
     {
         renderer.StartElement("div")
+            .Class(normalizeElements != ListElements.None ? "normalize" : null)
             .Style("font-family", FontFamily)
             .Style("font-size", FontSize)
             .Style("font-style", FontStyle)
@@ -124,7 +139,14 @@ public partial class TextComponent : BodyComponentBase
             .Style("color", Color)
             .Style("height", Height);
 
-        RenderRaw(renderer);
+        if (normalizeElements != ListElements.None)
+        {
+            renderer.Plain(ListNormalizer.Normalize(GetRawText(), normalizeElements));
+        }
+        else
+        {
+            RenderRaw(renderer);
+        }
 
         renderer.EndElement("div");
     }

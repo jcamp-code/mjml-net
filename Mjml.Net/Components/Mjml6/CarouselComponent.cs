@@ -19,11 +19,20 @@ public partial class CarouselComponent : BodyComponentBase
     [Bind("align", BindType.Align)]
     public string Align = "center";
 
+    [Bind("aria-label")]
+    public string? AriaLabel;
+
+    [Bind("aria-roledescription")]
+    public string? AriaRoledescription;
+
     [Bind("border-radius")]
     public string BorderRadius = "6px";
 
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
+
+    [Bind("container-border-radius")]
+    public string? ContainerBorderRadius;
 
     [Bind("icon-width", BindType.PixelsOrPercent)]
     public string IconWidth = "44px";
@@ -48,6 +57,9 @@ public partial class CarouselComponent : BodyComponentBase
 
     [Bind("right-icon", BindType.String)]
     public string RightIcon = "https://i.imgur.com/os7o9kz.png";
+
+    [Bind("role")]
+    public string? Role;
 
     [Bind("tb-border", BindType.String)]
     public string TbBorder = "2px solid transparent";
@@ -157,7 +169,9 @@ public partial class CarouselComponent : BodyComponentBase
             .Attr("cellpadding", "0")
             .Attr("cellspacing", "0")
             .Attr("width", "100%")
-            .Attr("role", "none")
+            .Attr("role", Role ?? "none")
+            .Attr("aria-label", AriaLabel)
+            .Attr("aria-roledescription", AriaRoledescription)
             .Class("mj-carousel-main")
             .Style("caption-side", "top")
             .Style("display", "table-caption")

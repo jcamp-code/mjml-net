@@ -39,7 +39,6 @@ public sealed partial class MjmlRenderer : IMjmlRenderer
         AddFactory(() => new FontComponent());
         AddFactory(() => new HeadComponent());
         AddFactory(() => new IncludeComponent());
-        AddFactory(() => new PreviewComponent());
         AddFactory(() => new RawComponent());
         AddFactory(() => new StyleComponent());
         AddFactory(() => new TitleComponent());
@@ -63,6 +62,7 @@ public sealed partial class MjmlRenderer : IMjmlRenderer
 
     private void AddMjml5Components()
     {
+        AddFactory(() => new PreviewComponent());
         AddFactory(() => new RootComponent());
         AddFactory(() => new AccordionComponent());
         AddFactory(() => new AccordionElementComponent());
@@ -91,6 +91,7 @@ public sealed partial class MjmlRenderer : IMjmlRenderer
 
     private void AddMjml6Components()
     {
+        AddFactory(() => new Mjml6.PreviewComponent());
         AddFactory(() => new Mjml6.RootComponent());
         AddFactory(() => new Mjml6.AccordionComponent());
         AddFactory(() => new Mjml6.AccordionElementComponent());

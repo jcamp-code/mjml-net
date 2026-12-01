@@ -29,6 +29,9 @@ public partial class SocialComponent : BodyComponentBase
     [Bind("container-background-color", BindType.Color)]
     public string ContainerBackgroundColor;
 
+    [Bind("container-border-radius")]
+    public string? ContainerBorderRadius;
+
     [Bind("font-family")]
     public string FontFamily = "Ubuntu, sans-serif";
 

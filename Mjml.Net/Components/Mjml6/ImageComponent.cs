@@ -23,6 +23,9 @@ public partial class ImageComponent : BodyComponentBase
     [Bind("alt")]
     public string? Alt;
 
+    [Bind("aria-hidden")]
+    public string? AriaHidden;
+
     [Bind("border")]
     public string Border = "0";
 
@@ -43,6 +46,9 @@ public partial class ImageComponent : BodyComponentBase
 
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
+
+    [Bind("container-border-radius")]
+    public string? ContainerBorderRadius;
 
     [Bind("fluid-on-mobile")]
     public string? FluidOnMobile;
@@ -166,7 +172,9 @@ public partial class ImageComponent : BodyComponentBase
               .Attr("target", Target)
               .Attr("rel", Rel)
               .Attr("name", Name)
-              .Attr("title", Title);
+              .Attr("title", Title)
+              .Attr("aria-hidden", AriaHidden == "true" ? "true" : null)
+              .Attr("tabindex", AriaHidden == "true" ? "-1" : null);
 
             RenderImage(renderer, isFullWidth);
 
@@ -186,6 +194,7 @@ public partial class ImageComponent : BodyComponentBase
     {
         renderer.StartElement("img", true)
             .Attr("alt", Alt)
+            .Attr("aria-hidden", AriaHidden == "true" && Href == null ? "true" : null)
             .Attr("src", Src)
             .Attr("srcset", Srcset)
             .Attr("sizes", Sizes)

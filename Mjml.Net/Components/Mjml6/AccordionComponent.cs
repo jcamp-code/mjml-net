@@ -16,11 +16,20 @@ public partial class AccordionComponent : BodyComponentBase
 
     public override string ComponentName => "mj-accordion";
 
+    [Bind("aria-label")]
+    public string? AriaLabel;
+
+    [Bind("aria-roledescription")]
+    public string? AriaRoledescription;
+
     [Bind("border", BindType.String)]
     public string Border = "2px solid black";
 
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
+
+    [Bind("container-border-radius")]
+    public string? ContainerBorderRadius;
 
     [Bind("font-family", BindType.String)]
     public string FontFamily = "Ubuntu, sans-serif";
@@ -64,6 +73,9 @@ public partial class AccordionComponent : BodyComponentBase
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
 
+    [Bind("role")]
+    public string? Role;
+
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
         // MJML renders the styles of the accordion in their own style element.
@@ -72,6 +84,9 @@ public partial class AccordionComponent : BodyComponentBase
         renderer.StartElement("table") // Style table
             .Attr("cellspacing", "0")
             .Attr("cellpadding", "0")
+            .Attr("role", Role)
+            .Attr("aria-label", AriaLabel)
+            .Attr("aria-roledescription", AriaRoledescription)
             .Class("mj-accordion")
             .Style("width", "100%")
             .Style("border-collapse", "collapse")

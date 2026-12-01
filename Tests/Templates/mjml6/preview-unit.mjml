@@ -1,0 +1,12 @@
+<mjml>
+  <mj-head>
+    <mj-preview fill-space="2" fill-space-unit="&#8199;">Custom unit</mj-preview>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-button multiline="true">Multi line</mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

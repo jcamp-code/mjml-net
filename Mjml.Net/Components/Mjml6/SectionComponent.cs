@@ -15,6 +15,12 @@ public partial class SectionComponent : BodyComponentBase
 
     public override string ComponentName => "mj-section";
 
+    [Bind("aria-label")]
+    public string? AriaLabel;
+
+    [Bind("aria-roledescription")]
+    public string? AriaRoledescription;
+
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
 
@@ -54,6 +60,9 @@ public partial class SectionComponent : BodyComponentBase
     [Bind("border-top")]
     public string? BorderTop;
 
+    [Bind("column-align", BindType.Align)]
+    public string? ColumnAlign;
+
     [Bind("direction", BindType.Direction)]
     public string? Direction;
 
@@ -77,6 +86,9 @@ public partial class SectionComponent : BodyComponentBase
 
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
+
+    [Bind("role")]
+    public string? Role;
 
     [Bind("text-align", BindType.TextAlign)]
     public string TextAlign = "center";
@@ -266,7 +278,9 @@ public partial class SectionComponent : BodyComponentBase
             .Attr("border", "0")
             .Attr("cellpadding", "0")
             .Attr("cellspacing", "0")
-            .Attr("role", "none")
+            .Attr("role", Role ?? "none")
+            .Attr("aria-label", AriaLabel)
+            .Attr("aria-roledescription", AriaRoledescription)
             .Class(hasBackground && context.SupportOutlookClassic && HasLeftAlignedButtons() ? "vml" : null);
 
         if (!fullWidth)
@@ -294,7 +308,7 @@ public partial class SectionComponent : BodyComponentBase
             .Style("padding-right", PaddingRight)
             .Style("padding-top", PaddingTop)
             .StyleIf("mso-padding-alt", hasBackground && context.SupportOutlookClassic, "0")
-            .Style("text-align", TextAlign);
+            .Style("text-align", ColumnAlign ?? TextAlign);
 
         renderer.StartConditional("<!--[if mso]>");
         {

@@ -17,6 +17,12 @@ public partial class HeroComponent : BodyComponentBase
     [Bind("align", BindType.Align)]
     public string? Align;
 
+    [Bind("aria-label")]
+    public string? AriaLabel;
+
+    [Bind("aria-roledescription")]
+    public string? AriaRoledescription;
+
     [Bind("background-color")]
     public string BackgroundColor = "#ffffff";
 
@@ -73,6 +79,9 @@ public partial class HeroComponent : BodyComponentBase
 
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
+
+    [Bind("role")]
+    public string? Role;
 
     [Bind("vertical-align", BindType.VerticalAlign)]
     public string VerticalAlign = "top";
@@ -160,7 +169,9 @@ public partial class HeroComponent : BodyComponentBase
             .Attr("border", "0")
             .Attr("cellpadding", "0")
             .Attr("cellspacing", "0")
-            .Attr("role", "none")
+            .Attr("role", Role ?? "none")
+            .Attr("aria-label", AriaLabel)
+            .Attr("aria-roledescription", AriaRoledescription)
             .Style("width", "100%");
 
         renderer.StartElement("tr");

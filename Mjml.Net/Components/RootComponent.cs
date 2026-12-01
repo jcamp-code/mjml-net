@@ -201,6 +201,15 @@ public partial class RootComponent : Component
             }
         }
 
+        // MJML 6 adds the blocks of the components after rendering the body, in the order of the components.
+        foreach (var (_, value) in context.GlobalData)
+        {
+            if (value is DeferredHeadRaw raw)
+            {
+                raw.Renderer(renderer, context);
+            }
+        }
+
         if (classic)
         {
             renderer.Content(OfficeDocumentSettings);

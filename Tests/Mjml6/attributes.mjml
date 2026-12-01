@@ -1,0 +1,55 @@
+<mjml>
+  <mj-head>
+    <mj-preview fill-space="3">Preview text</mj-preview>
+  </mj-head>
+  <mj-body>
+    <mj-section aria-label="Header" aria-roledescription="banner" role="banner" column-align="left" text-align="right">
+      <mj-column aria-label="Main column" role="presentation" width="50%">
+        <mj-text container-border-radius="8px" container-background-color="#eee" normalize-elements="ul, OL, p">
+          <ul><li>One</li><li style="color: red">Two</li><li style="margin: 2px">Three</li></ul>
+          <ol style="padding: 4px; margin: 1px;"><li>First<ul><li>Nested</li></ul></li><li data-x="a > b">Second</li></ol>
+          <ul style='color: blue;'><li>Single quotes</li></ul>
+        </mj-text>
+        <mj-button multiline="true" container-border-radius="4px" inner-padding="12px 20px">Multi line<br />button</mj-button>
+        <mj-image src="https://mjml.io/a.png" aria-hidden="true" />
+        <mj-image src="https://mjml.io/b.png" aria-hidden="true" href="https://mjml.io" />
+        <mj-divider aria-hidden="true" container-border-radius="2px" />
+        <mj-spacer aria-hidden="false" />
+      </mj-column>
+      <mj-column aria-roledescription="sidebar">
+        <mj-table aria-label="Prices" aria-roledescription="price list" role="table" cellpadding="6px" cellspacing="4px">
+          <tr><td>A</td><td>1</td></tr>
+        </mj-table>
+        <mj-social container-border-radius="6px">
+          <mj-social-element name="facebook" href="https://mjml.io" aria-hidden="false">Facebook</mj-social-element>
+        </mj-social>
+      </mj-column>
+    </mj-section>
+    <mj-section column-align="right">
+      <mj-group aria-label="Group" role="group" aria-roledescription="pair">
+        <mj-column><mj-text>G1</mj-text></mj-column>
+        <mj-column><mj-text>G2</mj-text></mj-column>
+      </mj-group>
+    </mj-section>
+    <mj-hero aria-label="Hero" role="region" aria-roledescription="hero" height="100px" background-color="#000">
+      <mj-text color="#fff">Hero</mj-text>
+    </mj-hero>
+    <mj-section>
+      <mj-column>
+        <mj-navbar aria-label="Navigation" role="navigation" aria-roledescription="menu" container-background-color="#fafafa">
+          <mj-navbar-link href="/a">A</mj-navbar-link>
+        </mj-navbar>
+        <mj-carousel aria-label="Gallery" role="region" aria-roledescription="carousel" container-border-radius="10px">
+          <mj-carousel-image src="https://mjml.io/1.png" />
+          <mj-carousel-image src="https://mjml.io/2.png" aria-roledescription="picture" role="figure" />
+        </mj-carousel>
+        <mj-accordion aria-label="FAQ" role="list" aria-roledescription="faq" container-border-radius="3px">
+          <mj-accordion-element>
+            <mj-accordion-title>Q</mj-accordion-title>
+            <mj-accordion-text role="note">A</mj-accordion-text>
+          </mj-accordion-element>
+        </mj-accordion>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

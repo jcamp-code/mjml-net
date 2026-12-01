@@ -21,6 +21,12 @@ public partial class TableComponent : BodyComponentBase
     [Bind("align", BindType.Align)]
     public string Align = "left";
 
+    [Bind("aria-label")]
+    public string? AriaLabel;
+
+    [Bind("aria-roledescription")]
+    public string? AriaRoledescription;
+
     [Bind("border", BindType.String)]
     public string Border = "none";
 
@@ -35,6 +41,9 @@ public partial class TableComponent : BodyComponentBase
 
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
+
+    [Bind("container-border-radius")]
+    public string? ContainerBorderRadius;
 
     [Bind("font-family", BindType.String)]
     public string FontFamily = "Ubuntu, sans-serif";
@@ -82,6 +91,8 @@ public partial class TableComponent : BodyComponentBase
         renderer.StartElement("table") // Style table
             .Attr("cellpadding", CellPadding)
             .Attr("cellspacing", CellSpacing)
+            .Attr("aria-label", AriaLabel)
+            .Attr("aria-roledescription", AriaRoledescription)
             .Attr("role", Role)
             .Attr("width", isAutoWidth ? null : GetWidth())
             .Attr("border", "0")

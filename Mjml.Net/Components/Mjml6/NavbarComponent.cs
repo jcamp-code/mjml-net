@@ -18,6 +18,18 @@ public partial class NavbarComponent : BodyComponentBase
     [Bind("align", BindType.Align)]
     public string Align = "center";
 
+    [Bind("aria-label")]
+    public string? AriaLabel;
+
+    [Bind("aria-roledescription")]
+    public string? AriaRoledescription;
+
+    [Bind("container-background-color", BindType.Color)]
+    public string? ContainerBackgroundColor;
+
+    [Bind("container-border-radius")]
+    public string? ContainerBorderRadius;
+
     [Bind("base-url", BindType.String)]
     public string? BaseUrl;
 
@@ -66,6 +78,9 @@ public partial class NavbarComponent : BodyComponentBase
     [Bind("ico-text-transform", BindType.String)]
     public string IcoTextTransform = "uppercase";
 
+    [Bind("role")]
+    public string? Role;
+
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string? Padding;
 
@@ -92,6 +107,9 @@ public partial class NavbarComponent : BodyComponentBase
         }
 
         renderer.StartElement("div")
+            .Attr("role", Role)
+            .Attr("aria-label", AriaLabel)
+            .Attr("aria-roledescription", AriaRoledescription)
             .Class("mj-inline-links")
             .Style("text-align", Align)
             .Style("width", "100%");

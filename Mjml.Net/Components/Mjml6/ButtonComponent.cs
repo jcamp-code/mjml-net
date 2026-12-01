@@ -49,6 +49,9 @@ public partial class ButtonComponent : BodyComponentBase
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
 
+    [Bind("container-border-radius")]
+    public string? ContainerBorderRadius;
+
     [Bind("font-family")]
     public string FontFamily = "Ubuntu, sans-serif";
 
@@ -87,6 +90,9 @@ public partial class ButtonComponent : BodyComponentBase
 
     [Bind("line-height", BindType.PixelsOrPercentOrNone)]
     public string LineHeight = "150%";
+
+    [Bind("multiline", BindType.Boolean)]
+    public string Multiline = "false";
 
     [Bind("name")]
     public string? Name;
@@ -155,17 +161,23 @@ public partial class ButtonComponent : BodyComponentBase
             .Style("border-top", BorderTop)
             .Style("font-style", FontStyle)
             .Style("height", Height)
+            .Style("mso-padding-alt", IsMultiline() && context.SupportOutlookClassic ? GetContentPadding() : null)
             .Style("text-align", TextAlign)
             .Style("background", BackgroundColor);
 
-        RenderButton(renderer);
+        RenderButton(renderer, context);
 
         renderer.EndElement("td");
         renderer.EndElement("tr");
         renderer.EndElement("table");
     }
 
-    protected void RenderButton(IHtmlRenderer renderer)
+    private bool IsMultiline()
+    {
+        return Multiline == "true";
+    }
+
+    protected void RenderButton(IHtmlRenderer renderer, GlobalContext context)
     {
         var buttonHtmlTag = !string.IsNullOrEmpty(Href) ? "a" : "p";
 
@@ -175,7 +187,7 @@ public partial class ButtonComponent : BodyComponentBase
             .Attr("rel", Rel)
             .Attr("title", Title)
             .Attr("target", !string.IsNullOrEmpty(Href) ? Target : null)
-            .Style("display", "block")
+            .Style("display", IsMultiline() ? "inline-block" : "block")
             .StyleIfNumber("width", CalculateButtonWidth(), "px")
             .Style("background", BackgroundColor)
             .Style("color", Color)
@@ -191,6 +203,7 @@ public partial class ButtonComponent : BodyComponentBase
             .Style("text-transform", TextTransform)
             .Style("padding", GetContentPadding())
             .Style("border", $"1px solid {BackgroundColor}")
+            .StyleIf("mso-padding-alt", IsMultiline() && context.SupportOutlookClassic, "0px")
             .Style("border-radius", BorderRadius);
 
         RenderRaw(renderer);

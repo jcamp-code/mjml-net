@@ -32,6 +32,9 @@ public partial class SpacerComponent : BodyComponentBase
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
 
+    [Bind("container-border-radius")]
+    public string? ContainerBorderRadius;
+
     [Bind("height", BindType.Pixels)]
     public string Height = "20px";
 

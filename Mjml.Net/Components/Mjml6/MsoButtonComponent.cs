@@ -21,7 +21,7 @@ public partial class MsoButtonComponent : ButtonComponent
 
         if (isMsoProof)
         {
-            RenderMso(renderer);
+            RenderMso(renderer, context);
 
             renderer.Content("<!--[if !mso]><!-->");
             {
@@ -35,7 +35,7 @@ public partial class MsoButtonComponent : ButtonComponent
         }
     }
 
-    private void RenderMso(IHtmlRenderer renderer)
+    private void RenderMso(IHtmlRenderer renderer, GlobalContext context)
     {
         var borderWeight = "0pt";
         var borderStyle = "Solid";
@@ -84,7 +84,7 @@ public partial class MsoButtonComponent : ButtonComponent
             renderer.StartElement("w:anchorlock", true);
             renderer.StartElement("center");
 
-            RenderButton(renderer);
+            RenderButton(renderer, context);
 
             renderer.EndElement("center");
             renderer.EndElement("v:roundrect");
