@@ -16,6 +16,9 @@ public partial class BodyComponent : Component
     [Bind("css-class")]
     public string? CssClass;
 
+    [Bind("id")]
+    public string? Id;
+
     [Bind("background-color")]
     public string? BackgroundColor;
 
@@ -31,9 +34,10 @@ public partial class BodyComponent : Component
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
-        if (BackgroundColor != null)
+        if (Id != null || CssClass != null || BackgroundColor != null)
         {
-            context.SetGlobalData("default", new Background(BackgroundColor));
+            // The body element itself is rendered by the root component.
+            context.SetGlobalData("default", new BodyAttributes(Id, CssClass, BackgroundColor));
         }
 
         var title = context.GlobalData.Values.OfType<Title>().FirstOrDefault()?.Value;
@@ -46,7 +50,7 @@ public partial class BodyComponent : Component
             .Attr("dir", context.GlobalData.Values.OfType<Direction>().FirstOrDefault()?.Value)
             .Attr("lang", context.GlobalData.Values.OfType<Language>().FirstOrDefault()?.Value)
             .Attr("role", "article")
-            .Class(CssClass)
+            .Style("word-spacing", "normal")
             .Style("background-color", BackgroundColor);
 
         RenderChildren(renderer, context);
