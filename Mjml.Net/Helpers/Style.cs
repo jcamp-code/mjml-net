@@ -1,5 +1,7 @@
 ﻿#pragma warning disable SA1313 // Parameter names should begin with lower-case letter
 
+using System.Text;
+
 namespace Mjml.Net.Helpers;
 
 public sealed record Style(Action<IHtmlRenderer, GlobalContext> Renderer, bool Inline = false) : GlobalData
@@ -51,9 +53,16 @@ public sealed class StyleHelper : IHelper
 
         renderer.Content($"@media only screen and (min-width:{context.Breakpoint}) {{");
 
-        foreach (var (rule, classNames) in mediaQueries)
+        foreach (var (rule, className, others) in mediaQueries)
         {
-            renderer.Content($"  {string.Join(", ", classNames.Select(x => $".{x}"))} {rule}");
+            if (others == null)
+            {
+                renderer.Content($"  .{className} {rule}");
+            }
+            else
+            {
+                renderer.Content($"  {Selectors(className, others, ".")} {rule}");
+            }
         }
 
         renderer.Content("}");
@@ -63,9 +72,16 @@ public sealed class StyleHelper : IHelper
         renderer.StartElement("style")
             .Attr("media", $"screen and (min-width:{context.Breakpoint})");
 
-        foreach (var (rule, classNames) in mediaQueries)
+        foreach (var (rule, className, others) in mediaQueries)
         {
-            renderer.Content($"  {string.Join(", ", classNames.Select(x => $".moz-text-html .{x}"))} {rule}");
+            if (others == null)
+            {
+                renderer.Content($"  .moz-text-html .{className} {rule}");
+            }
+            else
+            {
+                renderer.Content($"  {Selectors(className, others, ".moz-text-html .")} {rule}");
+            }
         }
 
         renderer.EndElement("style");
@@ -78,18 +94,39 @@ public sealed class StyleHelper : IHelper
         renderer.StartElement("style")
             .Attr("type", "text/css");
 
-        foreach (var (rule, classNames) in mediaQueries)
+        foreach (var (rule, className, others) in mediaQueries)
         {
             // Like MJML, only the first selector of each group gets the prefix.
-            renderer.Content($"  [owa] {string.Join(", ", classNames.Select(x => $".{x}"))} {rule}");
+            if (others == null)
+            {
+                renderer.Content($"  [owa] .{className} {rule}");
+            }
+            else
+            {
+                renderer.Content($"  [owa] {Selectors(className, others, ".")} {rule}");
+            }
         }
 
         renderer.EndElement("style");
     }
 
-    private static List<(string Rule, List<string> ClassNames)>? GroupMediaQueries(GlobalContext context)
+    private static string Selectors(string className, List<string> others, string prefix)
     {
-        List<(string Rule, List<string> ClassNames)>? result = null;
+        var sb = new StringBuilder();
+
+        sb.Append(prefix).Append(className);
+
+        foreach (var other in others)
+        {
+            sb.Append(", ").Append(prefix).Append(other);
+        }
+
+        return sb.ToString();
+    }
+
+    private static List<(string Rule, string ClassName, List<string>? Others)>? GroupMediaQueries(GlobalContext context)
+    {
+        List<(string Rule, string ClassName, List<string>? Others)>? result = null;
 
         // Classes with the same rule share one selector list, in the order of their first appearance.
         foreach (var item in context.GlobalData.Values)
@@ -101,15 +138,29 @@ public sealed class StyleHelper : IHelper
 
             result ??= [];
 
-            var group = result.Find(x => string.Equals(x.Rule, mediaQuery.Rule, StringComparison.Ordinal));
+            var index = -1;
 
-            if (group.ClassNames == null)
+            for (var i = 0; i < result.Count; i++)
             {
-                result.Add((mediaQuery.Rule, [mediaQuery.ClassName]));
+                if (string.Equals(result[i].Rule, mediaQuery.Rule, StringComparison.Ordinal))
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            if (index < 0)
+            {
+                result.Add((mediaQuery.Rule, mediaQuery.ClassName, null));
             }
             else
             {
-                group.ClassNames.Add(mediaQuery.ClassName);
+                var group = result[index];
+
+                group.Others ??= [];
+                group.Others.Add(mediaQuery.ClassName);
+
+                result[index] = group;
             }
         }
 

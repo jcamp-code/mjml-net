@@ -195,15 +195,15 @@ public partial class ColumnComponent : BodyComponentBase
         return FormattableString.Invariant($"{NormalizeUnitValue(CurrentWidth.Value / (int)containerWidth * 100)}%");
     }
 
-    public string GetWidthAsPixel()
+    public double GetOutlookWidth()
     {
         // MJML 5 rounds the width of the Outlook cell to whole pixels.
         if (CurrentWidth.Unit == Unit.Percent)
         {
-            return FormattableString.Invariant($"{NormalizePxValue(containerWidth * CurrentWidth.Value / 100)}px");
+            return NormalizePxValue(containerWidth * CurrentWidth.Value / 100);
         }
 
-        return FormattableString.Invariant($"{NormalizePxValue(CurrentWidth.Value)}px");
+        return NormalizePxValue(CurrentWidth.Value);
     }
 
     private static double NormalizeUnitValue(double value)
