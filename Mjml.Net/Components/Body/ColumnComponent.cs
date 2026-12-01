@@ -176,9 +176,12 @@ public partial class ColumnComponent : BodyComponentBase
         {
             var desktopWidth = GetDesktopWidth();
 
-            return IsPercent() ?
-                FormattableString.Invariant($"{desktopWidth}%") :
-                FormattableString.Invariant($"{NormalizeUnitValue(desktopWidth / (int)containerWidth * 100)}%");
+            if (IsPercent())
+            {
+                return FormattableString.Invariant($"{desktopWidth}%");
+            }
+
+            return FormattableString.Invariant($"{NormalizeUnitValue(desktopWidth / (int)containerWidth * 100)}%");
         }
 
         // MJML truncates the default width and converts pixels to a percentage of the container.
@@ -327,13 +330,24 @@ public partial class ColumnComponent : BodyComponentBase
         var isPercent = IsPercent();
 
         // With a gutter the desktop width is reduced by the share of the gutter.
-        var width = HasColumnGutter() ? GetDesktopWidth() : isPercent ? CurrentWidth.Value : NormalizePxValue(CurrentWidth.Value);
+        double width;
+
+        if (HasColumnGutter())
+        {
+            width = GetDesktopWidth();
+        }
+        else if (isPercent)
+        {
+            width = CurrentWidth.Value;
+        }
+        else
+        {
+            width = NormalizePxValue(CurrentWidth.Value);
+        }
 
         var widthValue = width.ToInvariantString().Replace('.', '-');
 
-        var className = isPercent ?
-            $"mj-column-per-{widthValue}" :
-            $"mj-column-px-{widthValue}";
+        var className = isPercent ? $"mj-column-per-{widthValue}" : $"mj-column-px-{widthValue}";
 
         context.SetGlobalData(className, MediaQuery.Width(className, FormattableString.Invariant($"{width}{(isPercent ? "%" : "px")}")));
 
