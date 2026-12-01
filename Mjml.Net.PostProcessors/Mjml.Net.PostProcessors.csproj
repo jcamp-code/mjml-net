@@ -10,6 +10,8 @@
     <NeutralLanguage>en</NeutralLanguage>
     <LangVersion>latest</LangVersion>
     <RootNamespace>Mjml.Net</RootNamespace>
+    <PackageId>jcamp.MjmlNet.PostProcessors</PackageId>
+    <Description>Optional post processors for jcamp.MjmlNet, a fork of Mjml.Net: inline styles (mj-style inline="inline") and mj-html-attributes with AngleSharp.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>

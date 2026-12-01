@@ -2,41 +2,45 @@
 
 A blazingly-fast (10x) unofficial port of [MJML 5](https://mjml.io/) (by [MailJet](https://www.mailjet.com/)) to [.NET 8 to 10](https://dotnet.microsoft.com/), with opt-in output of MJML 6.0.0-alpha.1.
 
-[![Nuget](https://img.shields.io/nuget/v/Mjml.Net)](https://www.nuget.org/packages/Mjml.Net)
+[![Nuget](https://img.shields.io/nuget/v/jcamp.MjmlNet)](https://www.nuget.org/packages/jcamp.MjmlNet)
+
+## About This Fork
+
+This is a fork of [Mjml.Net](https://github.com/SebastianStehle/mjml-net) by Sebastian Stehle and Liam Riddell. It adds:
+
+* MJML 5.4.1 output by default. This is a breaking change for users of Mjml.Net 4.x, which renders MJML 4.
+* Opt-in MJML 6.0.0-alpha.1 output with `new MjmlRenderer(MjmlVersion.Mjml6)`, as a preview (see "MJML 6").
+* .NET 8 to 10 and Native AOT support.
+* Performance work for the MJML 5 and MJML 6 modes.
+
+The fork is on NuGet as [`jcamp.MjmlNet`](https://www.nuget.org/packages/jcamp.MjmlNet) and [`jcamp.MjmlNet.PostProcessors`](https://www.nuget.org/packages/jcamp.MjmlNet.PostProcessors):
+
+```bash
+dotnet add package jcamp.MjmlNet
+```
+
+```bash
+dotnet add package jcamp.MjmlNet.PostProcessors
+```
+
+Only the package IDs are new. The assemblies and the namespace are still `Mjml.Net`, so switching from `Mjml.Net` only means replacing the `PackageReference`.
 
 ## Introduction
 
 `MJML` is a markup language created by [Mailjet](https://www.mailjet.com/) and designed to reduce the pain of coding a responsive email. Its semantic syntax makes the language easy and straightforward while its rich standard components library shortens your development time and lightens your email codebase. MJML’s open-source engine takes care of translating the `MJML` you wrote into responsive HTML.
 
-<p align="center">
-  <a href="https://mjml.io" rel="nofollow">
-    <img width="250" src="https://mjml.io/assets/img/litmus/mjmlbymailjet.png" data-canonical-src="https://mjml.io/assets/img/litmus/mjmlbymailjet.png" style="max-width:100%;">
-  </a>
-</p>
+[![MJML by Mailjet](https://mjml.io/assets/img/litmus/mjmlbymailjet.png)](https://mjml.io)
 
-<p align="center">
-  <a href="https://mjml.io" target="_blank">
-    <img width="75%" src="https://cloud.githubusercontent.com/assets/6558790/12450760/ee034178-bf85-11e5-9dda-98d0c8f9f8d6.png">
-  </a>
-</p>
+[![A responsive email built with MJML](https://cloud.githubusercontent.com/assets/6558790/12450760/ee034178-bf85-11e5-9dda-98d0c8f9f8d6.png)](https://mjml.io)
 
-<p align="center">
-You can find out more about MJML from the official website. 
-</p>
-
-<p align="center">
-| <b><a href="https://mjml.io/">Official Website</a></b>
-  | <b><a href="https://documentation.mjml.io/">Official Documentation</a></b>
-  | <b><a href="https://mjml.io/getting-started-onboard">Official Onboarding</a></b>
-  |
-</p>
+You can find out more about MJML from the official website: **[Official Website](https://mjml.io/)** | **[Official Documentation](https://documentation.mjml.io/)** | **[Official Onboarding](https://mjml.io/getting-started-onboard)**
 
 ## Usage
 
-Firstly, you'll need to reference the [`MJML.NET` NuGet Package](https://www.nuget.org/packages/Mjml.Net/) into your project.
+Firstly, you'll need to reference the [`jcamp.MjmlNet` NuGet Package](https://www.nuget.org/packages/jcamp.MjmlNet/) into your project.
 
-```cmd
-PM > Install-Package Mjml.Net
+```bash
+dotnet add package jcamp.MjmlNet
 ```
 
 Secondly, include `Mjml.NET` namespace into your project.
@@ -205,8 +209,8 @@ Some tests compare the output with the official MJML compiler of both versions. 
 
 MJML supports inline styles (see: https://documentation.mjml.io/#mj-style) and html attributes (see: https://documentation.mjml.io/#mj-html-attributes). These are an expensive feature and can only be done after rendering. Therefore we have introduced a new post processing step, that applies inline styles and attributes using the AngleSharp library. To reduce the dependencies this has been moved to a separate nuget package.
 
-```cmd
-PM > Install-Package Mjml.Net.PostProcessors
+```bash
+dotnet add package jcamp.MjmlNet.PostProcessors
 ```
 
 You have to add the postprocessor to the options:
@@ -233,7 +237,8 @@ througput while mainintaing low memory footprint. Below are the benchmarks for e
 
 If you'd like to run the benchmarks your self then you can run the `Mjml.Net.Benchmarks` project in `release` mode.
 
-<!-- COMPARISON:START -->
+[//]: # (COMPARISON:START)
+
 ### Mjml.Net vs. MJML (JavaScript)
 
 Rendering the 21 benchmark templates in-process, Mjml.Net 4.14.0 (.NET 10.0.11) is on average **11.28x faster** than MJML 4.18.0 (Node.js 24.19.0), with speedups between 4.72x and 19.13x per template.
@@ -244,7 +249,8 @@ Rendering the 21 benchmark templates in-process, Mjml.Net 4.14.0 (.NET 10.0.11) 
 | MJML 4.18.0 (JS) | 74.71 ms                       |
 
 Measured on AMD Ryzen AI 9 HX 370 w/ Radeon 890M, 2026-09-16. See [benchmark.md](benchmark.md) for the results per template. Run `dotnet run -c Release --project Mjml.Net.Compare` to reproduce.
-<!-- COMPARISON:END -->
+
+[//]: # (COMPARISON:END)
 
 > **Note:** These numbers vary noticeably between runs. On the laptop used above, repeated runs gave average speedups between roughly 4.5x and 11x, probably because power management moves the benchmark between performance and efficiency cores. For reliable figures, run the comparison on a desktop or a dedicated build machine and compare several runs.
 

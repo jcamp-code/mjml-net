@@ -9,6 +9,7 @@
     <NoWarn>1591</NoWarn>
     <NeutralLanguage>en</NeutralLanguage>
     <LangVersion>latest</LangVersion>
+    <PackageId>jcamp.MjmlNet</PackageId>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
