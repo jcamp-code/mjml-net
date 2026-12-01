@@ -34,6 +34,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\Mjml.Net.Benchmark\Templates\Austin.mjml" LogicalName="Austin.mjml" />
+    <EmbeddedResource Include="..\Tests\Templates\mjml6\tailwind-card.mjml" LogicalName="TailwindCard.mjml" />
   </ItemGroup>
 
 </Project>
