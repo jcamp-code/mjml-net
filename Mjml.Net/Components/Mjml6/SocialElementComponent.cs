@@ -1,0 +1,276 @@
+﻿using Mjml.Net.Components.Body;
+
+namespace Mjml.Net.Components.Mjml6;
+
+public partial class SocialElementComponent : BodyComponentBase
+{
+    private static readonly AllowedParents Parents =
+    [
+        "mj-social"
+    ];
+
+    public override AllowedParents? AllowedParents => Parents;
+
+    public override ContentType ContentType => ContentType.Text;
+
+    public override string ComponentName => "mj-social-element";
+
+    [Bind("align", BindType.Align)]
+    public string? Align;
+
+    [Bind("alt")]
+    public string Alt = string.Empty;
+
+    [Bind("aria-hidden")]
+    public string? AriaHidden;
+
+    [Bind("background-color", BindType.Color)]
+    public string? BackgroundColor;
+
+    [Bind("border")]
+    public string Border = "0";
+
+    [Bind("border-radius")]
+    public string BorderRadius = "3px";
+
+    [Bind("color", BindType.Color)]
+    public string Color = "#000";
+
+    [Bind("font-family")]
+    public string FontFamily = "Ubuntu, sans-serif";
+
+    [Bind("font-size", BindType.Pixels)]
+    public string FontSize = "16px";
+
+    [Bind("font-style")]
+    public string? FontStyle;
+
+    [Bind("font-weight")]
+    public string? FontWeight;
+
+    [Bind("href")]
+    public string? Href;
+
+    [Bind("icon-height", BindType.PixelsOrPercent)]
+    public string? IconHeight;
+
+    [Bind("icon-padding", BindType.FourPixelsOrPercent)]
+    public string? IconPadding;
+
+    [Bind("icon-position", BindType.LeftRight)]
+    public string IconPosition = "left";
+
+    [Bind("icon-size", BindType.PixelsOrPercent)]
+    public string? IconSize;
+
+    [Bind("line-height", BindType.PixelsOrPercentOrNone)]
+    public string LineHeight = "150%";
+
+    [Bind("name")]
+    public string? Name;
+
+    [Bind("rel")]
+    public string? Rel;
+
+    [Bind("sizes")]
+    public string? Sizes;
+
+    [Bind("src")]
+    public string? Src;
+
+    [Bind("srcset")]
+    public string? Srcset;
+
+    [Bind("target")]
+    public string? Target;
+
+    [Bind("text-decoration")]
+    public string TextDecoration = "none";
+
+    [Bind("title")]
+    public string? Title;
+
+    [Bind("vertical-align", BindType.VerticalAlign)]
+    public string? VerticalAlign;
+
+    [BindText]
+    public InnerTextOrHtml? Text;
+
+    public override void Render(IHtmlRenderer renderer, GlobalContext context)
+    {
+        var (socialNetwork, href) = GetSocialAttributes();
+
+        var hasLink = Href != null;
+        var hasText = Text?.IsEmpty() == false;
+
+        renderer.StartElement("tr")
+            .Class(CssClass);
+
+        renderer.StartElement("td") // Style td
+            .Style("padding", GetPadding())
+            .Style("vertical-align", VerticalAlign);
+
+        renderer.StartElement("table")
+            .Attr("border", "0")
+            .Attr("cellpadding", "0")
+            .Attr("cellspacing", "0")
+            .Attr("role", "none");
+
+        renderer.StartElement("tr");
+
+        if (IconPosition == "left")
+        {
+            RenderIcon(renderer, socialNetwork, href, hasLink, hasText);
+            RenderText(renderer, href, hasLink, hasText);
+        }
+        else
+        {
+            RenderText(renderer, href, hasLink, hasText);
+            RenderIcon(renderer, socialNetwork, href, hasLink, hasText);
+        }
+
+        renderer.EndElement("tr");
+        renderer.EndElement("table");
+        renderer.EndElement("td");
+        renderer.EndElement("tr");
+    }
+
+    private void RenderIcon(IHtmlRenderer renderer, SocialNetwork socialNetwork, string? href, bool hasLink, bool hasText)
+    {
+        // The icon is decorative when there is a text.
+        var ariaHidden = hasText && AriaHidden != "false";
+
+        renderer.StartElement("td") // Style icon
+            .Style("padding", IconPadding)
+            .Style("font-size", "0")
+            .Style("height", IconHeight ?? IconSize)
+            .Style("background", socialNetwork.BackgroundUrl)
+            .Style("border-radius", BorderRadius);
+
+        if (hasLink)
+        {
+            renderer.StartElement("a")
+                .Attr("href", href)
+                .Attr("rel", Rel)
+                .Attr("target", Target)
+                .Attr("aria-hidden", ariaHidden ? "true" : null)
+                .Attr("tabindex", ariaHidden ? "-1" : null);
+        }
+
+        renderer.StartElement("img", true) // Style img
+            .Attr("alt", Alt)
+            .Attr("title", Title)
+            .Attr("src", socialNetwork.ImageUrl)
+            .Attr("width", $"{(int)UnitParser.Parse(IconSize).Value}")
+            .Attr("sizes", Sizes)
+            .Attr("srcset", Srcset)
+            .Attr("aria-hidden", ariaHidden && !hasLink ? "true" : null)
+            .Style("border", Border)
+            .Style("border-radius", BorderRadius)
+            .Style("display", "block");
+
+        if (hasLink)
+        {
+            renderer.EndElement("a");
+        }
+
+        renderer.EndElement("td");
+    }
+
+    private void RenderText(IHtmlRenderer renderer, string? href, bool hasLink, bool hasText)
+    {
+        if (!hasText)
+        {
+            return;
+        }
+
+        renderer.StartElement("td") // Style tdText
+            .Style("padding-left", GetAttribute("text-spacing"))
+            .Style("text-align", Align);
+
+        var textElement = hasLink
+            ? renderer.StartElement("a") // Style text
+                .Attr("href", href)
+                .Attr("rel", Rel)
+                .Attr("target", Target)
+            : renderer.StartElement("span"); // Style text
+
+        textElement.Style("color", Color)
+            .Style("font-size", FontSize)
+            .Style("font-weight", FontWeight)
+            .Style("font-style", FontStyle)
+            .Style("font-family", FontFamily)
+            .Style("line-height", LineHeight)
+            .Style("mso-line-height-alt", "120%")
+            .Style("text-decoration", TextDecoration);
+
+        renderer.Content(Text);
+
+        renderer.EndElement(hasLink ? "a" : "span");
+        renderer.EndElement("td");
+    }
+
+    private string? GetPadding()
+    {
+        // The gutter of the social element is not added at the outer edges.
+        var padding = GetAttribute("padding");
+
+        if (string.IsNullOrWhiteSpace(padding) || Parent is not Component parent)
+        {
+            return padding;
+        }
+
+        var siblings = parent.ChildNodes;
+        var first = siblings.Count > 0 && ReferenceEquals(siblings[0], this);
+        var last = siblings.Count > 0 && ReferenceEquals(siblings[^1], this);
+
+        if (!first && !last)
+        {
+            return padding;
+        }
+
+        var parts = padding.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var top = parts[0];
+        var right = parts.Length > 1 ? parts[1] : top;
+        var bottom = parts.Length > 2 ? parts[2] : top;
+        var left = parts.Length > 3 ? parts[3] : right;
+
+        var vertical = GetAttribute("mode") == "vertical";
+        var horizontal = GetAttribute("mode") == "horizontal";
+
+        return string.Join(' ',
+            vertical && first ? "0" : top,
+            horizontal && last ? "0" : right,
+            vertical && last ? "0" : bottom,
+            horizontal && first ? "0" : left);
+    }
+
+    private (SocialNetwork Network, string? Href) GetSocialAttributes()
+    {
+        var socialNetwork = SocialNetwork.Default;
+
+        if (Name != null && SocialNetwork.Defaults.TryGetValue(Name, out var network))
+        {
+            socialNetwork = network;
+        }
+
+        var href = Href;
+
+        if (href != null && socialNetwork.ShareUrl != null)
+        {
+            href = socialNetwork.ShareUrl.Replace("[[URL]]", href, StringComparison.Ordinal);
+        }
+
+        if (BackgroundColor != null)
+        {
+            socialNetwork = socialNetwork with { BackgroundUrl = BackgroundColor };
+        }
+
+        if (Src != null)
+        {
+            socialNetwork = socialNetwork with { ImageUrl = Src };
+        }
+
+        return (socialNetwork, href);
+    }
+}

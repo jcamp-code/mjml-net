@@ -7,4 +7,8 @@ public interface IBinder
     IReadOnlyDictionary<string, string> Attributes { get; }
 
     InnerTextOrHtml? GetText();
+
+    bool IsOwnAttribute(string name);
+
+    bool IsExplicitAttribute(string name);
 }

@@ -141,7 +141,7 @@ public sealed partial class MjmlRenderContext : IMjmlReader
         var binder = DefaultPools.Binders.Get().Setup(context, parent, component.ComponentName);
 
         BindComponentAttributes(reader, component, binder, file);
-        BindComponentContent(reader, component, binder);
+        BindComponentContent(reader, component, binder, context.Version == MjmlVersion.Mjml6);
 
         component.SetBinder(binder);
         component.Read(reader, this, context);
@@ -193,7 +193,7 @@ public sealed partial class MjmlRenderContext : IMjmlReader
         return reader.GetAttributeName(index);
     }
 
-    private static void BindComponentContent(IHtmlReader reader, IComponent component, Binder binder)
+    private static void BindComponentContent(IHtmlReader reader, IComponent component, Binder binder, bool exactComments)
     {
         if (component.ContentType == ContentType.Text)
         {
@@ -201,7 +201,7 @@ public sealed partial class MjmlRenderContext : IMjmlReader
         }
         else if (component.ContentType == ContentType.Raw)
         {
-            component.AddChild(reader.ReadInnerHtml());
+            component.AddChild(reader.ReadInnerHtml(exactComments));
         }
     }
 

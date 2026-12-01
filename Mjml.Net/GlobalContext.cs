@@ -29,6 +29,8 @@ public sealed class GlobalContext
 
     public MjmlVersion Version { get; set; }
 
+    public bool UsesVml { get; set; }
+
     public string Breakpoint
     {
         get => breakpoint ?? Options?.Breakpoint ?? "480px";
@@ -45,6 +47,7 @@ public sealed class GlobalContext
         GlobalData.Clear();
         fileLoader = null;
         breakpoint = null;
+        UsesVml = false;
         Version = MjmlVersion.Mjml5;
         attributesByClass.Clear();
         attributesByName.Clear();

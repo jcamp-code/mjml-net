@@ -4,7 +4,7 @@
 
 namespace Mjml.Net;
 
-internal sealed class RenderBuffer(bool beautify) : IBuffer
+internal sealed class RenderBuffer(bool beautify, bool mjml6 = false) : IBuffer
 {
     private StringBuilder sb = DefaultPools.StringBuilders.Get() ?? new();
     private bool elementSelfClosed;
@@ -331,7 +331,20 @@ internal sealed class RenderBuffer(bool beautify) : IBuffer
     {
         FlushElement();
 
-        if (pendingConditionalEnd != null)
+        if (mjml6)
+        {
+            // Like MJML 6, merge an Outlook block with the previous one, but never across the end of a negated block.
+            if (pendingConditionalEnd == "<![endif]-->" && content == "<!--[if mso]>")
+            {
+                pendingConditionalEnd = null;
+            }
+            else
+            {
+                FlushConditionalEnd();
+                pendingConditionalStart = content;
+            }
+        }
+        else if (pendingConditionalEnd != null)
         {
             pendingConditionalEnd = null;
         }

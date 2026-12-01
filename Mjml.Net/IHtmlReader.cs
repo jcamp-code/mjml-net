@@ -39,6 +39,8 @@ public interface IHtmlReader
 
     InnerTextOrHtml ReadInnerHtml();
 
+    InnerTextOrHtml ReadInnerHtml(bool exactComments);
+
     InnerTextOrHtml ReadInnerText();
 
     IHtmlReader ReadSubtree();

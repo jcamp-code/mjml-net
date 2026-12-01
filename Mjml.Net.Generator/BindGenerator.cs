@@ -57,7 +57,7 @@ public class BindGenerator : IIncrementalGenerator
             {
                 var source = ProcessClass((INamedTypeSymbol)classFields.Key!, classFields.ToList(), template);
 
-                context.AddSource($"{classFields.Key!.Name}_Binder.cs", SourceText.From(source, Encoding.UTF8));
+                context.AddSource($"{classFields.Key!.ToDisplayString()}_Binder.cs", SourceText.From(source, Encoding.UTF8));
             }
         });
     }

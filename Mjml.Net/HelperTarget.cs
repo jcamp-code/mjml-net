@@ -23,5 +23,7 @@ public enum HelperTarget
     /// <summary>
     /// The end of the body.
     /// </summary>
-    BodyEnd
+    BodyEnd,
+
+    HeadFonts
 }

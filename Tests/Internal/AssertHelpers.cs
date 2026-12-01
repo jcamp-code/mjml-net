@@ -57,6 +57,13 @@ public static partial class AssertHelpers
                 .ConvertConditionalComment()
                 .ConvertNegatedConditionalComment();
 
+        if (ignoreIds)
+        {
+            // MJML uses random ids in some class names, so replace them by their order of appearance.
+            expected = expected.NormalizeRandomIds();
+            actual = actual.NormalizeRandomIds();
+        }
+
         if (!string.IsNullOrEmpty(fileName))
         {
             try
@@ -181,6 +188,24 @@ public static partial class AssertHelpers
         }
     }
 
+    private static string NormalizeRandomIds(this string source)
+    {
+        var ids = new Dictionary<string, string>();
+
+        return RandomIdClass().Replace(source, x =>
+        {
+            var id = x.Groups["id"].Value;
+
+            if (!ids.TryGetValue(id, out var replacement))
+            {
+                replacement = $"id{ids.Count}";
+                ids[id] = replacement;
+            }
+
+            return $"{x.Groups["prefix"].Value}{replacement}";
+        });
+    }
+
     private static string ConvertNegatedConditionalComment(this string source)
     {
         source = source.Replace("<!--<![endif]-->", "<!-- [endif] -->", StringComparison.OrdinalIgnoreCase);
@@ -214,4 +239,7 @@ public static partial class AssertHelpers
 
     [GeneratedRegex(@"<!--\d{0,}\[(.*)\]\d{0,}><!-->")]
     private static partial Regex NegatedConditionalCommentStart();
+
+    [GeneratedRegex(@"(?<prefix>mj-carousel-(radio-)?|vml-button-)(?<id>[0-9a-zA-Z]+)(?=[-""'\s])")]
+    private static partial Regex RandomIdClass();
 }

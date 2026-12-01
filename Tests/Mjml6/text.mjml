@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>Default text</mj-text>
+        <mj-text height="80px" align="center" color="#333" font-size="20px" line-height="24px">With height</mj-text>
+        <mj-text font-family="Arial" letter-spacing="1px" text-transform="uppercase"><p>Paragraph</p></mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

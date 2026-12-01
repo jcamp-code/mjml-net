@@ -28,7 +28,7 @@ public sealed partial class MjmlRenderContext : IHtmlRenderer, IHtmlAttrRenderer
 
     public void StartBuffer()
     {
-        buffers.Push(new RenderBuffer(mjmlOptions.Beautify));
+        buffers.Push(new RenderBuffer(mjmlOptions.Beautify, context.Version == MjmlVersion.Mjml6));
     }
 
     public IBuffer EndBuffer()

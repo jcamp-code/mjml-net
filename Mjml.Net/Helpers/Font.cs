@@ -8,7 +8,8 @@ public sealed class FontHelper : IHelper
 {
     public void Render(IHtmlRenderer renderer, HelperTarget target, GlobalContext context)
     {
-        if (target != HelperTarget.HeadEnd)
+        // MJML 6 renders the fonts before the default styles.
+        if (target != (context.Version == MjmlVersion.Mjml6 ? HelperTarget.HeadFonts : HelperTarget.HeadEnd))
         {
             return;
         }
@@ -17,6 +18,12 @@ public sealed class FontHelper : IHelper
 
         if (!hasFont)
         {
+            return;
+        }
+
+        if (context.Version == MjmlVersion.Mjml6)
+        {
+            RenderImports(renderer, context);
             return;
         }
 
@@ -35,6 +42,25 @@ public sealed class FontHelper : IHelper
 
         renderer.StartElement("style")
             .Attr("type", "text/css");
+
+        foreach (var (_, value) in context.GlobalData)
+        {
+            if (value is Font font)
+            {
+                renderer.Content($"@import url({font.Href});");
+            }
+        }
+
+        renderer.EndElement("style");
+
+        renderer.Content("<!--<![endif]-->");
+    }
+
+    private static void RenderImports(IHtmlRenderer renderer, GlobalContext context)
+    {
+        renderer.Content("<!--[if !mso]><!-->");
+
+        renderer.StartElement("style");
 
         foreach (var (_, value) in context.GlobalData)
         {

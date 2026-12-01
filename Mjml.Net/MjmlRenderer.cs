@@ -3,6 +3,7 @@ using Mjml.Net.Components.Body;
 using Mjml.Net.Components.Head;
 using Mjml.Net.Helpers;
 using Mjml.Net.Internal;
+using Mjml6 = Mjml.Net.Components.Mjml6;
 
 namespace Mjml.Net;
 
@@ -44,8 +45,14 @@ public sealed partial class MjmlRenderer : IMjmlRenderer
         AddFactory(() => new StyleComponent());
         AddFactory(() => new TitleComponent());
 
-        // The components of MJML 6 are registered in their own set, once they exist.
-        AddMjml5Components();
+        if (version == MjmlVersion.Mjml6)
+        {
+            AddMjml6Components();
+        }
+        else
+        {
+            AddMjml5Components();
+        }
 
         Add(new FontHelper());
         Add(new PreviewHelper());
@@ -80,6 +87,33 @@ public sealed partial class MjmlRenderer : IMjmlRenderer
         AddFactory(() => new TableComponent());
         AddFactory(() => new TextComponent());
         AddFactory(() => new WrapperComponent());
+    }
+
+    private void AddMjml6Components()
+    {
+        AddFactory(() => new Mjml6.AccordionComponent());
+        AddFactory(() => new Mjml6.AccordionElementComponent());
+        AddFactory(() => new Mjml6.AccordionTextComponent());
+        AddFactory(() => new Mjml6.AccordionTitleComponent());
+        AddFactory(() => new Mjml6.BodyComponent());
+        AddFactory(() => new Mjml6.ButtonComponent());
+        AddFactory(() => new Mjml6.CarouselComponent());
+        AddFactory(() => new Mjml6.CarouselImageComponent());
+        AddFactory(() => new Mjml6.ColumnComponent());
+        AddFactory(() => new Mjml6.DividerComponent());
+        AddFactory(() => new Mjml6.GroupComponent());
+        AddFactory(() => new Mjml6.HeroComponent());
+        AddFactory(() => new Mjml6.ImageComponent());
+        AddFactory(() => new Mjml6.MsoButtonComponent());
+        AddFactory(() => new Mjml6.NavbarComponent());
+        AddFactory(() => new Mjml6.NavbarLinkComponent());
+        AddFactory(() => new Mjml6.SectionComponent());
+        AddFactory(() => new Mjml6.SocialComponent());
+        AddFactory(() => new Mjml6.SocialElementComponent());
+        AddFactory(() => new Mjml6.SpacerComponent());
+        AddFactory(() => new Mjml6.TableComponent());
+        AddFactory(() => new Mjml6.TextComponent());
+        AddFactory(() => new Mjml6.WrapperComponent());
     }
 
     /// <inheritdoc />

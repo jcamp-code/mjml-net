@@ -3,6 +3,7 @@
 internal sealed class Binder : IBinder
 {
     private readonly Dictionary<string, string> attributes = [];
+    private readonly HashSet<string> ownAttributes = [];
     private GlobalContext context;
     private IComponent? elementParent;
     private InnerTextOrHtml? currentText;
@@ -10,6 +11,8 @@ internal sealed class Binder : IBinder
     private string[]? currentClasses;
     private bool isResolved;
     private Action<string, string?>? addInheritingAttribute;
+
+    public bool InheritedOnly { get; set; }
 
     public string[] ClassNames
     {
@@ -55,6 +58,8 @@ internal sealed class Binder : IBinder
     public void Clear()
     {
         attributes.Clear();
+        ownAttributes.Clear();
+        InheritedOnly = false;
         context = null!;
         currentClasses = null;
         currentText = null;
@@ -66,6 +71,48 @@ internal sealed class Binder : IBinder
     public void SetAttribute(string name, string value)
     {
         attributes[name] = value;
+        ownAttributes.Add(name);
+    }
+
+    public bool IsOwnAttribute(string name)
+    {
+        return ownAttributes.Contains(name);
+    }
+
+    public bool IsExplicitAttribute(string name)
+    {
+        if (ownAttributes.Contains(name))
+        {
+            return true;
+        }
+
+        if (InheritedOnly)
+        {
+            return false;
+        }
+
+        foreach (var className in ClassNames)
+        {
+            if (context.GetClassAttributes(className)?.ContainsKey(name) == true)
+            {
+                return true;
+            }
+        }
+
+        if (elementParent != null)
+        {
+            foreach (var className in elementParent.Binder.ClassNames)
+            {
+                if (context.GetParentClassAttributes(className, elementName)?.ContainsKey(name) == true)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return
+            context.GetTypeAttributes(elementName)?.ContainsKey(name) == true ||
+            context.GetTypeAttributes(Constants.All)?.ContainsKey(name) == true;
     }
 
     public void SetText(InnerTextOrHtml text)
@@ -87,7 +134,22 @@ internal sealed class Binder : IBinder
 
         // The own attributes are already in the dictionary. Add the other sources from the highest to the lowest precedence.
         // Binders are pooled, so the callback is only created once per binder.
-        elementParent?.AddInheritingAttributes(addInheritingAttribute ??= AddInheritingAttribute);
+        addInheritingAttribute ??= AddInheritingAttribute;
+
+        // Elements that are created by their parent only get the attributes of the parent, like in MJML 6.
+        if (InheritedOnly)
+        {
+            elementParent?.AddInheritingAttributes(addInheritingAttribute);
+            return;
+        }
+
+        // MJML 6 ranks the attributes from the parent below mj-class and mj-attributes, but above mj-all.
+        var inheritLate = context.Version == MjmlVersion.Mjml6;
+
+        if (!inheritLate)
+        {
+            elementParent?.AddInheritingAttributes(addInheritingAttribute);
+        }
 
         if (context.AttributesByClass.Count > 0)
         {
@@ -110,6 +172,12 @@ internal sealed class Binder : IBinder
         }
 
         AddAll(context.GetTypeAttributes(elementName));
+
+        if (inheritLate)
+        {
+            elementParent?.AddInheritingAttributes(addInheritingAttribute);
+        }
+
         AddAll(context.GetTypeAttributes(Constants.All));
     }
 

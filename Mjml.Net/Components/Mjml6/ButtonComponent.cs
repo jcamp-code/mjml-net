@@ -1,0 +1,264 @@
+﻿using System.Globalization;
+using System.Text;
+using Mjml.Net.Components.Body;
+using Mjml.Net.Extensions;
+
+namespace Mjml.Net.Components.Mjml6;
+
+public partial class ButtonComponent : BodyComponentBase
+{
+    private static readonly AllowedParents Parents =
+    [
+        "mj-hero",
+        "mj-column"
+    ];
+
+    public override AllowedParents? AllowedParents => Parents;
+
+    public override ContentType ContentType => ContentType.Raw;
+
+    public override string ComponentName => "mj-button";
+
+    [Bind("align")]
+    public string Align = "center";
+
+    [Bind("background-color", BindType.Color)]
+    public string BackgroundColor = "#414141";
+
+    [Bind("border")]
+    public string Border = "none";
+
+    [Bind("border-bottom")]
+    public string? BorderBottom;
+
+    [Bind("border-left")]
+    public string? BorderLeft;
+
+    [Bind("border-radius")]
+    public string BorderRadius = "3px";
+
+    [Bind("border-right")]
+    public string? BorderRight;
+
+    [Bind("border-top")]
+    public string? BorderTop;
+
+    [Bind("color", BindType.Color)]
+    public string Color = "#ffffff";
+
+    [Bind("container-background-color", BindType.Color)]
+    public string? ContainerBackgroundColor;
+
+    [Bind("font-family")]
+    public string FontFamily = "Ubuntu, sans-serif";
+
+    [Bind("font-size", BindType.Pixels)]
+    public string FontSize = "16px";
+
+    [Bind("font-style")]
+    public string? FontStyle;
+
+    [Bind("font-weight")]
+    public string? FontWeight;
+
+    [Bind("height", BindType.PixelsOrPercent)]
+    public string? Height;
+
+    [Bind("href")]
+    public string? Href;
+
+    [Bind("inner-padding", BindType.FourPixelsOrPercent)]
+    public string InnerPadding = "10px 25px";
+
+    [Bind("inner-padding-bottom", BindType.PixelsOrPercent)]
+    public string? InnerPaddingBottom;
+
+    [Bind("inner-padding-left", BindType.PixelsOrPercent)]
+    public string? InnerPaddingLeft;
+
+    [Bind("inner-padding-right", BindType.PixelsOrPercent)]
+    public string? InnerPaddingRight;
+
+    [Bind("inner-padding-top", BindType.PixelsOrPercent)]
+    public string? InnerPaddingTop;
+
+    [Bind("letter-spacing", BindType.PixelsOrEm)]
+    public string? LetterSpacing;
+
+    [Bind("line-height", BindType.PixelsOrPercentOrNone)]
+    public string LineHeight = "150%";
+
+    [Bind("name")]
+    public string? Name;
+
+    [Bind("padding", BindType.FourPixelsOrPercent)]
+    public string Padding = "10px 25px";
+
+    [Bind("padding-bottom", BindType.PixelsOrPercent)]
+    public string? PaddingBottom;
+
+    [Bind("padding-left", BindType.PixelsOrPercent)]
+    public string? PaddingLeft;
+
+    [Bind("padding-right", BindType.PixelsOrPercent)]
+    public string? PaddingRight;
+
+    [Bind("padding-top", BindType.PixelsOrPercent)]
+    public string? PaddingTop;
+
+    [Bind("rel")]
+    public string? Rel;
+
+    [Bind("target")]
+    public string? Target;
+
+    [Bind("text-align", BindType.TextAlign)]
+    public string? TextAlign;
+
+    [Bind("text-decoration")]
+    public string TextDecoration = "none";
+
+    [Bind("text-transform")]
+    public string? TextTransform;
+
+    [Bind("title")]
+    public string? Title;
+
+    [Bind("vertical-align", BindType.VerticalAlign)]
+    public string VerticalAlign = "middle";
+
+    [Bind("width", BindType.PixelsOrPercent)]
+    public string? Width;
+
+    public override void Render(IHtmlRenderer renderer, GlobalContext context)
+    {
+        renderer.StartElement("table")
+            .Attr("border", "0")
+            .Attr("cellpadding", "0")
+            .Attr("cellspacing", "0")
+            .Attr("role", "none")
+            .Style("border-collapse", "separate")
+            .Style("width", Width)
+            .Style("line-height", "100%");
+
+        renderer.StartElement("tr");
+        renderer.StartElement("td")
+            .Attr("align", "center")
+            .Attr("bgcolor", BackgroundColor == "none" ? null : BackgroundColor)
+            .Attr("role", "none")
+            .Attr("valign", VerticalAlign)
+            .Style("border", Border)
+            .Style("border-bottom", BorderBottom)
+            .Style("border-left", BorderLeft)
+            .Style("border-radius", BorderRadius)
+            .Style("border-right", BorderRight)
+            .Style("border-top", BorderTop)
+            .Style("font-style", FontStyle)
+            .Style("height", Height)
+            .Style("text-align", TextAlign)
+            .Style("background", BackgroundColor);
+
+        RenderButton(renderer);
+
+        renderer.EndElement("td");
+        renderer.EndElement("tr");
+        renderer.EndElement("table");
+    }
+
+    protected void RenderButton(IHtmlRenderer renderer)
+    {
+        var buttonHtmlTag = !string.IsNullOrEmpty(Href) ? "a" : "p";
+
+        renderer.StartElement(buttonHtmlTag)
+            .Attr("href", Href)
+            .Attr("name", Name)
+            .Attr("rel", Rel)
+            .Attr("title", Title)
+            .Attr("target", !string.IsNullOrEmpty(Href) ? Target : null)
+            .Style("display", "block")
+            .StyleIfNumber("width", CalculateButtonWidth(), "px")
+            .Style("background", BackgroundColor)
+            .Style("color", Color)
+            .Style("font-family", FontFamily)
+            .Style("font-size", FontSize)
+            .Style("font-style", FontStyle)
+            .Style("font-weight", FontWeight)
+            .Style("line-height", LineHeight)
+            .Style("mso-line-height-alt", "120%")
+            .Style("letter-spacing", LetterSpacing)
+            .StyleIf("margin", string.IsNullOrEmpty(Href), "0")
+            .Style("text-decoration", TextDecoration)
+            .Style("text-transform", TextTransform)
+            .Style("padding", GetContentPadding())
+            .Style("border", $"1px solid {BackgroundColor}")
+            .Style("border-radius", BorderRadius);
+
+        RenderRaw(renderer);
+
+        renderer.EndElement(buttonHtmlTag);
+    }
+
+    private string GetContentPadding()
+    {
+        // The content has a border of 1px in the background color, which is subtracted from the inner padding.
+        var sb = DefaultPools.StringBuilders.Get();
+        try
+        {
+            var remaining = InnerPadding.AsSpan().Trim();
+
+            while (!remaining.IsEmpty)
+            {
+                var index = remaining.IndexOf(' ');
+                var value = index < 0 ? remaining : remaining[..index];
+
+                if (sb.Length > 0)
+                {
+                    sb.Append(' ');
+                }
+
+                AppendWithoutBorder(sb, value);
+
+                remaining = index < 0 ? default : remaining[index..].TrimStart();
+            }
+
+            return sb.ToString();
+        }
+        finally
+        {
+            DefaultPools.StringBuilders.Return(sb);
+        }
+    }
+
+    private static void AppendWithoutBorder(StringBuilder sb, ReadOnlySpan<char> value)
+    {
+        if (value.EndsWith("px", StringComparison.Ordinal) &&
+            double.TryParse(value[..^2], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount))
+        {
+            sb.Append(Math.Max(amount - 1, 0).ToInvariantString()).Append("px");
+        }
+        else
+        {
+            sb.Append(value);
+        }
+    }
+
+    private double CalculateButtonWidth()
+    {
+        var widthParsed = UnitParser.Parse(Width, Unit.Pixels);
+
+        if (widthParsed.Value <= 0 || widthParsed.Unit != Unit.Pixels)
+        {
+            return double.NaN;
+        }
+
+        var borders =
+            UnitParser.Parse(BorderLeft).Value +
+            UnitParser.Parse(BorderRight).Value;
+
+        var innerPadding =
+            UnitParser.Parse(InnerPaddingLeft).Value +
+            UnitParser.Parse(InnerPaddingRight).Value;
+
+        return widthParsed.Value - innerPadding - borders;
+    }
+}

@@ -7,7 +7,15 @@ namespace Tests;
 
 public class ComplexTests
 {
-    private static readonly ConcurrentDictionary<(string, MjmlVersion), string> Cache = new ConcurrentDictionary<(string, MjmlVersion), string>();
+    private static readonly ConcurrentDictionary<MjmlVersion, Lazy<ConcurrentDictionary<string, string>>> Cache = new ConcurrentDictionary<MjmlVersion, Lazy<ConcurrentDictionary<string, string>>>();
+
+    // The samples of features that are not implemented yet.
+    private static readonly HashSet<string> PendingTemplates =
+    [
+        "mjml6/tailwind-button.mjml",
+        "mjml6/tailwind-card.mjml",
+        "mjml6/tailwind-list.mjml",
+    ];
 
     private static readonly MjmlOptions Options = new MjmlOptions
     {
@@ -29,6 +37,7 @@ public class ComplexTests
     public static IEnumerable<MjmlVersion> Versions()
     {
         yield return MjmlVersion.Mjml5;
+        yield return MjmlVersion.Mjml6;
     }
 
     public static IEnumerable<object[]> VersionCases()
@@ -48,7 +57,12 @@ public class ComplexTests
         {
             foreach (var file in Directory.GetFiles(Path.Combine("Templates", "mjml6"), "*.mjml", SearchOption.TopDirectoryOnly).Select(x => new FileInfo(x)))
             {
-                yield return $"mjml6/{file.Name}";
+                var name = $"mjml6/{file.Name}";
+
+                if (!PendingTemplates.Contains(name))
+                {
+                    yield return name;
+                }
             }
         }
     }
@@ -92,9 +106,19 @@ public class ComplexTests
 
     private static string CompileWithNode(string template, MjmlVersion version)
     {
-        return Cache.GetOrAdd((template, version), key =>
+        return Cache.GetOrAdd(version, v => new Lazy<ConcurrentDictionary<string, string>>(() => CompileAllWithNode(v))).Value[template];
+    }
+
+    private static ConcurrentDictionary<string, string> CompileAllWithNode(MjmlVersion version)
+    {
+        var results = new ConcurrentDictionary<string, string>();
+
+        // Starting Node is slow, so compile all templates of a version at once.
+        Parallel.ForEach(Templates(version), new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, template =>
         {
-            return NodeMjml.Compile(Path.Combine(AppContext.BaseDirectory, "Templates", key.Item1), key.Item2);
+            results[template] = NodeMjml.Compile(Path.Combine(AppContext.BaseDirectory, "Templates", template), version);
         });
+
+        return results;
     }
 }

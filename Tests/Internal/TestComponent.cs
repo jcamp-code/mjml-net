@@ -31,6 +31,7 @@ public partial class TestComponent : Component
     private static void RenderHead(IHtmlRenderer renderer, GlobalContext context)
     {
         renderer.RenderHelpers(HelperTarget.HeadStart);
+        renderer.RenderHelpers(HelperTarget.HeadFonts);
 
         foreach (var (_, value) in context.GlobalData)
         {

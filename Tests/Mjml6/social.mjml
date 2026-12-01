@@ -1,0 +1,21 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-social>
+          <mj-social-element name="facebook" href="https://mjml.io/">Facebook</mj-social-element>
+          <mj-social-element name="x" href="https://mjml.io/">X</mj-social-element>
+          <mj-social-element name="linkedin" href="https://mjml.io/"></mj-social-element>
+          <mj-social-element name="pinterest-noshare" href="https://mjml.io/">Pinterest</mj-social-element>
+        </mj-social>
+        <mj-social mode="vertical" gutter="5px" text-spacing="4px" align="left">
+          <mj-social-element name="github" href="https://github.com/" icon-position="right">GitHub</mj-social-element>
+          <mj-social-element name="web" aria-hidden="false">No link</mj-social-element>
+        </mj-social>
+        <mj-social>
+          <mj-social-element name="twitter" href="https://mjml.io/">Only</mj-social-element>
+        </mj-social>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
