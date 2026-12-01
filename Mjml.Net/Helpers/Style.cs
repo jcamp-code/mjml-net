@@ -301,7 +301,7 @@ public sealed class StyleHelper : IHelper
 
         renderer.Content("}");
 
-        if (context.Options.ForceOWAQueries)
+        if (context.Options.ForceOWAQueries || context.ForceOwaDesktop)
         {
             foreach (var (rule, className, others) in mediaQueries)
             {

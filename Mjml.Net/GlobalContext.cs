@@ -31,6 +31,14 @@ public sealed class GlobalContext
 
     public bool UsesVml { get; set; }
 
+    public bool SupportDarkMode { get; set; }
+
+    public bool SupportOutlookClassic { get; set; } = true;
+
+    public bool ForceOwaDesktop { get; set; }
+
+    internal HashSet<string> FontFamilies { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
     public string Breakpoint
     {
         get => breakpoint ?? Options?.Breakpoint ?? "480px";
@@ -48,6 +56,10 @@ public sealed class GlobalContext
         fileLoader = null;
         breakpoint = null;
         UsesVml = false;
+        SupportDarkMode = false;
+        SupportOutlookClassic = true;
+        ForceOwaDesktop = false;
+        FontFamilies.Clear();
         Version = MjmlVersion.Mjml5;
         attributesByClass.Clear();
         attributesByName.Clear();

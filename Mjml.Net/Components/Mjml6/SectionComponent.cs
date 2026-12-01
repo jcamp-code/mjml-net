@@ -267,7 +267,7 @@ public partial class SectionComponent : BodyComponentBase
             .Attr("cellpadding", "0")
             .Attr("cellspacing", "0")
             .Attr("role", "none")
-            .Class(hasBackground && HasLeftAlignedButtons() ? "vml" : null);
+            .Class(hasBackground && context.SupportOutlookClassic && HasLeftAlignedButtons() ? "vml" : null);
 
         if (!fullWidth)
         {
@@ -293,7 +293,7 @@ public partial class SectionComponent : BodyComponentBase
             .Style("padding-left", PaddingLeft)
             .Style("padding-right", PaddingRight)
             .Style("padding-top", PaddingTop)
-            .StyleIf("mso-padding-alt", hasBackground, "0")
+            .StyleIf("mso-padding-alt", hasBackground && context.SupportOutlookClassic, "0")
             .Style("text-align", TextAlign);
 
         renderer.StartConditional("<!--[if mso]>");

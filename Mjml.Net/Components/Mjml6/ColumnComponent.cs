@@ -254,7 +254,7 @@ public partial class ColumnComponent : BodyComponentBase
                 .Style("border-collapse", HasBorderRadius() || HasInnerBorderRadius() ? "separate" : null);
         }
 
-        var hasSectionBackgroundUrl = HasSectionBackgroundUrl();
+        var hasSectionBackgroundUrl = HasSectionBackgroundUrl(context);
 
         foreach (var child in ChildNodes)
         {
@@ -335,9 +335,10 @@ public partial class ColumnComponent : BodyComponentBase
         }];
     }
 
-    private bool HasSectionBackgroundUrl()
+    private bool HasSectionBackgroundUrl(GlobalContext context)
     {
-        return GetSection()?.HasBackground() == true;
+        // The fixes for the background images of sections are only needed in Outlook.
+        return context.SupportOutlookClassic && GetSection()?.HasBackground() == true;
     }
 
     private SectionComponent? GetSection()
@@ -370,7 +371,7 @@ public partial class ColumnComponent : BodyComponentBase
             .Style("padding-left", PaddingLeft)
             .Style("padding-right", PaddingRight)
             .Style("padding-top", PaddingTop)
-            .Style("mso-para-margin-left", HasSectionBackgroundUrl() ? GetPaddingLeft(this) : null);
+            .Style("mso-para-margin-left", HasSectionBackgroundUrl(context) ? GetPaddingLeft(this) : null);
 
         RenderColumn(renderer, context);
 

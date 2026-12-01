@@ -54,6 +54,20 @@ public partial class DividerComponent : BodyComponentBase
 
         var margin = GetMargin(Align);
 
+        // Without Outlook, MJML 6 only renders the rule itself.
+        if (!context.SupportOutlookClassic)
+        {
+            renderer.StartElement("hr", true)
+                .Style("border", "0")
+                .Style("border-top", borderSetting)
+                .Style("background", "0")
+                .Style("height", "0")
+                .Style("margin", margin)
+                .Style("max-width", Width);
+
+            return;
+        }
+
         renderer.StartElement("table")
             .Attr("align", Align)
             .Attr("border", "0")

@@ -120,7 +120,10 @@ public partial class RootComponent : Component
     private void Render6(IHtmlRenderer renderer, GlobalContext context)
     {
         renderer.Content("<!doctype html>");
-        renderer.Content($"<html lang=\"{Lang}\" dir=\"{Dir}\"{(context.UsesVml ? " xmlns:v=\"urn:schemas-microsoft-com:vml\"" : string.Empty)} xmlns:o=\"urn:schemas-microsoft-com:office:office\">");
+        var classic = context.SupportOutlookClassic;
+
+        // The namespaces are only needed for Outlook, and the VML namespace only for background images.
+        renderer.Content($"<html lang=\"{Lang}\" dir=\"{Dir}\"{(classic && context.UsesVml ? " xmlns:v=\"urn:schemas-microsoft-com:vml\"" : string.Empty)}{(classic ? " xmlns:o=\"urn:schemas-microsoft-com:office:office\"" : string.Empty)}>");
 
         RenderHead6(renderer, context);
         RenderBody6(renderer, context);
@@ -137,17 +140,43 @@ public partial class RootComponent : Component
 
         renderer.RenderHelpers(HelperTarget.HeadStart);
 
+        var classic = context.SupportOutlookClassic;
+
         renderer.Content("<meta charset=\"utf-8\">");
         renderer.Content("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, user-scalable=yes\">");
 
+        if (context.SupportDarkMode)
+        {
+            renderer.Content("<meta name=\"color-scheme\" content=\"light dark\">");
+            renderer.Content("<meta name=\"supported-color-schemes\" content=\"light dark\">");
+        }
+
         renderer.RenderHelpers(HelperTarget.HeadFonts);
 
+        // Without Outlook, MJML 6 leaves out the styles that are only used by Outlook.
         renderer.StartElement("style");
-        renderer.Content("#outlook a { padding:0; }");
-        renderer.Content("body { margin:0;padding:0;text-size-adjust:100%; -ms-text-size-adjust:100%; }");
-        renderer.Content("table, td { border-collapse:collapse; mso-table-lspace:0pt;mso-table-rspace:0pt;}");
-        renderer.Content("img { border:0;height:auto;line-height:100%; outline:none;text-decoration:none; -ms-interpolation-mode:bicubic;}");
+
+        if (classic)
+        {
+            renderer.Content("#outlook a { padding:0; }");
+            renderer.Content("body { margin:0;padding:0;text-size-adjust:100%; -ms-text-size-adjust:100%; }");
+            renderer.Content("table, td { border-collapse:collapse; mso-table-lspace:0pt;mso-table-rspace:0pt;}");
+            renderer.Content("img { border:0;height:auto;line-height:100%; outline:none;text-decoration:none; -ms-interpolation-mode:bicubic;}");
+        }
+        else
+        {
+            renderer.Content("body { margin:0;padding:0;text-size-adjust:100%; }");
+            renderer.Content("table, td { border-collapse:collapse;}");
+            renderer.Content("img { border:0;height:auto;line-height:100%; outline:none;text-decoration:none;}");
+        }
+
         renderer.Content("p { display:block;margin:1em 0; }");
+
+        if (context.SupportDarkMode)
+        {
+            renderer.Content(":root { color-scheme: light dark; supported-color-schemes:light dark; }");
+        }
+
         renderer.Content("a[x-apple-data-detectors],");
         renderer.Content("u + #body a,");
         renderer.Content("#MessageViewBody a {");
@@ -172,7 +201,10 @@ public partial class RootComponent : Component
             }
         }
 
-        renderer.Content(OfficeDocumentSettings);
+        if (classic)
+        {
+            renderer.Content(OfficeDocumentSettings);
+        }
 
         var headContent = renderer.EndBuffer();
 
