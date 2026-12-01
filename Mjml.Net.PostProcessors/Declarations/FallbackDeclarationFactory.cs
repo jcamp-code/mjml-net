@@ -41,10 +41,9 @@ public class FallbackDeclarationFactory : IDeclarationFactory
             return declaration;
         }
 
-        var converter =
-            declaration.Converter is IValueAggregator aggregator ?
-            new FallbackCssValueConverterWithAggregate(declaration.Converter, aggregator) :
-            new FallbackCssValueConverter(declaration.Converter);
+        var converter = declaration.Converter is IValueAggregator aggregator
+            ? new FallbackCssValueConverterWithAggregate(declaration.Converter, aggregator)
+            : new FallbackCssValueConverter(declaration.Converter);
 
         var withConverter = new DeclarationInfo(
             declaration.Name,

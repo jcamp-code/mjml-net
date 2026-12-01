@@ -151,11 +151,7 @@ public sealed partial class MjmlRenderer : IMjmlRenderer
     public async ValueTask<RenderResult> RenderAsync(TextReader mjml, MjmlOptions? options = null,
         CancellationToken ct = default)
     {
-#if NET7_0_OR_GREATER
         return await RenderCoreAsync(await mjml.ReadToEndAsync(ct), options, ct);
-#else
-        return await RenderCoreAsync(await mjml.ReadToEndAsync(), options, ct);
-#endif
     }
 
     private async ValueTask<RenderResult> RenderCoreAsync(string mjml, MjmlOptions? options,
