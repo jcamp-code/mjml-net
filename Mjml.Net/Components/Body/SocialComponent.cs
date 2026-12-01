@@ -15,6 +15,9 @@ public partial class SocialComponent : BodyComponentBase
     [Bind("align", BindType.Align)]
     public string Align = "center";
 
+    [Bind("border")]
+    public string? Border;
+
     [Bind("border-radius", BindType.PixelsOrPercent)]
     public string BorderRadius = "3px";
 
@@ -173,6 +176,7 @@ public partial class SocialComponent : BodyComponentBase
 
     public override void AddInheritingAttributes(Action<string, string?> add)
     {
+        add("border", Border);
         add("border-radius", BorderRadius);
         add("color", Color);
         add("font-family", FontFamily);

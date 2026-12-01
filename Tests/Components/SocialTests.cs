@@ -63,4 +63,20 @@ public class SocialTests
 
         AssertHelpers.HtmlFileAssert("Components.Outputs.SocialWithPadding.html", result);
     }
+
+    [Fact]
+    public void Should_render_social_border_on_icons()
+    {
+        var source = """
+            <mj-social border="2px solid red">
+                <mj-social-element name="facebook" border="1px solid blue"></mj-social-element>
+                <mj-social-element name="x"></mj-social-element>
+            </mj-social>
+            """;
+
+        var (result, _) = TestHelper.Render(source);
+
+        Assert.Contains(@"style=""border:1px solid blue;border-radius:3px;display:block;""", result, StringComparison.Ordinal);
+        Assert.Contains(@"style=""border:2px solid red;border-radius:3px;display:block;""", result, StringComparison.Ordinal);
+    }
 }

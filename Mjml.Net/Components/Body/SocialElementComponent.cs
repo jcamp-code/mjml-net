@@ -22,6 +22,9 @@ public partial class SocialElementComponent : BodyComponentBase
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
 
+    [Bind("border")]
+    public string Border = "0";
+
     [Bind("border-radius", BindType.PixelsOrPercent)]
     public string BorderRadius = "3px";
 
@@ -152,6 +155,7 @@ public partial class SocialElementComponent : BodyComponentBase
             .Attr("srcset", Srcset)
             .Attr("title", Title)
             .Attr("width", $"{UnitParser.Parse(IconSize).Value}")
+            .Style("border", Border)
             .Style("border-radius", BorderRadius)
             .Style("display", "block");
 
