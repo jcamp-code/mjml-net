@@ -19,7 +19,7 @@ public sealed class GlobalContext
 
     // The attributes that are set on the elements themselves, which only MJML 6 needs. Created on first use, so that
     // MJML 5 pays nothing for it.
-    private HashSet<(Binder Binder, string Name)>? ownAttributes;
+    private OwnAttributes? ownAttributes;
 
     public Dictionary<(Type Type, object Identifier), GlobalData> GlobalData { get; } = [];
 
@@ -109,14 +109,19 @@ public sealed class GlobalContext
         GetOrAddAttributes(attributesByType, type)[name] = value;
     }
 
-    internal void AddOwnAttribute(Binder binder, string name)
+    internal int AddOwnAttribute(int start, string name)
     {
-        (ownAttributes ??= []).Add((binder, name));
+        return (ownAttributes ??= new OwnAttributes()).Add(start, name);
     }
 
-    internal bool IsOwnAttribute(Binder binder, string name)
+    internal bool IsOwnAttribute(int start, string name)
     {
-        return ownAttributes?.Contains((binder, name)) == true;
+        return start > 0 && ownAttributes?.Contains(start, name) == true;
+    }
+
+    internal bool HasOwnAttributeEndingWith(int start, string suffix)
+    {
+        return start > 0 && ownAttributes?.HasNameEndingWith(start, suffix) == true;
     }
 
     internal Dictionary<string, string>? GetTypeAttributes(string type)

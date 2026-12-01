@@ -56,6 +56,11 @@
     <DefineConstants>$(DefineConstants);POST_PROCESSORS</DefineConstants>
   </PropertyGroup>
 
+  <!-- The MJML 6 mode only exists in sources with MjmlVersion, so the CI benchmark can still build against older base branches. -->
+  <PropertyGroup Condition="('$(Configuration)'=='Debug' Or '$(Configuration)'=='Release') And Exists('$(MjmlSourceRoot)\Mjml.Net\MjmlVersion.cs')">
+    <DefineConstants>$(DefineConstants);MJML6</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup Condition="'$(Configuration)'!='Debug' And '$(Configuration)'!='Release'">
     <Compile Remove="PostProcessorBenchmarks.cs" />
     <Compile Remove="CiBenchmarks.cs" />
