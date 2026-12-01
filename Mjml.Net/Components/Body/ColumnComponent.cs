@@ -201,7 +201,8 @@ public partial class ColumnComponent : BodyComponentBase
                 .Style("border-left", InnerBorderLeft)
                 .Style("border-radius", InnerBorderRadius)
                 .Style("border-right", InnerBorderRight)
-                .Style("border-top", InnerBorderTop);
+                .Style("border-top", InnerBorderTop)
+                .Style("border-collapse", HasInnerBorderRadius() ? "separate" : null);
         }
         else
         {
@@ -213,7 +214,8 @@ public partial class ColumnComponent : BodyComponentBase
                 .Style("border-radius", BorderRadius)
                 .Style("border-right", BorderRight)
                 .Style("border-top", BorderTop)
-                .Style("vertical-align", VerticalAlign);
+                .Style("vertical-align", VerticalAlign)
+                .Style("border-collapse", HasBorderRadius() || HasInnerBorderRadius() ? "separate" : null);
         }
 
         renderer.StartElement("tbody");
@@ -257,7 +259,8 @@ public partial class ColumnComponent : BodyComponentBase
             .Attr("cellpadding", "0")
             .Attr("cellspacing", "0")
             .Attr("role", "presentation")
-            .Attr("width", "100%");
+            .Attr("width", "100%")
+            .Style("border-collapse", HasBorderRadius() ? "separate" : null);
 
         renderer.StartElement("tbody");
         renderer.StartElement("tr");
@@ -269,6 +272,7 @@ public partial class ColumnComponent : BodyComponentBase
             .Style("border-radius", BorderRadius)
             .Style("border-right", BorderRight)
             .Style("border-top", BorderTop)
+            .Style("border-collapse", HasBorderRadius() ? "separate" : null)
             .Style("padding", Padding)
             .Style("padding-bottom", PaddingBottom)
             .Style("padding-left", PaddingLeft)
@@ -305,6 +309,16 @@ public partial class ColumnComponent : BodyComponentBase
         context.SetGlobalData(className, MediaQuery.Width(className, width));
 
         return className;
+    }
+
+    private bool HasBorderRadius()
+    {
+        return !string.IsNullOrEmpty(BorderRadius);
+    }
+
+    private bool HasInnerBorderRadius()
+    {
+        return !string.IsNullOrEmpty(InnerBorderRadius);
     }
 
     private bool HasGutter()
