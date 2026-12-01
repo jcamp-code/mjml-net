@@ -4,16 +4,16 @@
 
 namespace Mjml.Net;
 
-internal sealed class RenderBuffer(bool beautify) : IBuffer
+internal class RenderBuffer(bool beautify) : IBuffer
 {
-    private StringBuilder sb = DefaultPools.StringBuilders.Get() ?? new();
+    private protected StringBuilder sb = DefaultPools.StringBuilders.Get() ?? new();
     private bool elementSelfClosed;
     private bool elementStarted;
     private int numClasses;
     private int numStyles;
     private int indent;
-    private string? pendingConditionalStart;
-    private string? pendingConditionalEnd;
+    private protected string? pendingConditionalStart;
+    private protected string? pendingConditionalEnd;
 
     public bool IsEmpty => sb == null || sb.Length == 0;
 
@@ -327,7 +327,7 @@ internal sealed class RenderBuffer(bool beautify) : IBuffer
         }
     }
 
-    public void StartConditional(string content)
+    public virtual void StartConditional(string content)
     {
         FlushElement();
 
@@ -341,13 +341,13 @@ internal sealed class RenderBuffer(bool beautify) : IBuffer
         }
     }
 
-    public void EndConditional(string content)
+    public virtual void EndConditional(string content)
     {
         FlushElement();
         pendingConditionalEnd = content;
     }
 
-    private void FlushElement()
+    private protected void FlushElement()
     {
         if (!elementStarted)
         {
@@ -376,7 +376,7 @@ internal sealed class RenderBuffer(bool beautify) : IBuffer
         elementSelfClosed = false;
     }
 
-    private void FlushConditionalEnd()
+    private protected void FlushConditionalEnd()
     {
         if (pendingConditionalEnd != null)
         {

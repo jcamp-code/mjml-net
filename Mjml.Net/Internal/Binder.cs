@@ -11,6 +11,8 @@ internal sealed class Binder : IBinder
     private bool isResolved;
     private Action<string, string?>? addInheritingAttribute;
 
+    public bool InheritedOnly { get; set; }
+
     public string[] ClassNames
     {
         get
@@ -55,6 +57,7 @@ internal sealed class Binder : IBinder
     public void Clear()
     {
         attributes.Clear();
+        InheritedOnly = false;
         context = null!;
         currentClasses = null;
         currentText = null;
@@ -66,6 +69,53 @@ internal sealed class Binder : IBinder
     public void SetAttribute(string name, string value)
     {
         attributes[name] = value;
+
+        // Only MJML 6 needs to know which attributes are set on the element itself.
+        if (context.Version == MjmlVersion.Mjml6)
+        {
+            context.AddOwnAttribute(this, name);
+        }
+    }
+
+    public bool IsOwnAttribute(string name)
+    {
+        return context.IsOwnAttribute(this, name);
+    }
+
+    public bool IsExplicitAttribute(string name)
+    {
+        if (IsOwnAttribute(name))
+        {
+            return true;
+        }
+
+        if (InheritedOnly)
+        {
+            return false;
+        }
+
+        foreach (var className in ClassNames)
+        {
+            if (context.GetClassAttributes(className)?.ContainsKey(name) == true)
+            {
+                return true;
+            }
+        }
+
+        if (elementParent != null)
+        {
+            foreach (var className in elementParent.Binder.ClassNames)
+            {
+                if (context.GetParentClassAttributes(className, elementName)?.ContainsKey(name) == true)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return
+            context.GetTypeAttributes(elementName)?.ContainsKey(name) == true ||
+            context.GetTypeAttributes(Constants.All)?.ContainsKey(name) == true;
     }
 
     public void SetText(InnerTextOrHtml text)
@@ -86,8 +136,20 @@ internal sealed class Binder : IBinder
         var classNames = ClassNames;
 
         // The own attributes are already in the dictionary. Add the other sources from the highest to the lowest precedence.
-        // Binders are pooled, so the callback is only created once per binder.
-        elementParent?.AddInheritingAttributes(addInheritingAttribute ??= AddInheritingAttribute);
+        // Elements that are created by their parent only get the attributes of the parent, like in MJML 6.
+        if (InheritedOnly)
+        {
+            AddParentAttributes();
+            return;
+        }
+
+        // MJML 6 ranks the attributes from the parent below mj-class and mj-attributes, but above mj-all.
+        var inheritLate = context.Version == MjmlVersion.Mjml6;
+
+        if (!inheritLate)
+        {
+            AddParentAttributes();
+        }
 
         if (context.AttributesByClass.Count > 0)
         {
@@ -110,7 +172,19 @@ internal sealed class Binder : IBinder
         }
 
         AddAll(context.GetTypeAttributes(elementName));
+
+        if (inheritLate)
+        {
+            AddParentAttributes();
+        }
+
         AddAll(context.GetTypeAttributes(Constants.All));
+    }
+
+    private void AddParentAttributes()
+    {
+        // Binders are pooled, so the callback is only created once per binder, and only when there is a parent.
+        elementParent?.AddInheritingAttributes(addInheritingAttribute ??= AddInheritingAttribute);
     }
 
     private void AddInheritingAttribute(string name, string? value)

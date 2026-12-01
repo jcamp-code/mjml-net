@@ -1,5 +1,4 @@
 ﻿using Mjml.Net.Components;
-using Mjml.Net.Components.Body;
 
 namespace Mjml.Net.Validators;
 
@@ -38,7 +37,7 @@ public abstract class ValidatorBase : IValidator
     {
         if (root is RootComponent rootComponent)
         {
-            if (!rootComponent.ChildNodes.Any(x => x is BodyComponent))
+            if (!rootComponent.ChildNodes.Any(x => x.ComponentName == "mj-body"))
             {
                 errors.Add("Document must have 'mj-body' tag.", ValidationErrorType.Other);
             }
@@ -66,5 +65,10 @@ public abstract class ValidatorBase : IValidator
         }
 
         Validate(root, null);
+
+        if (root is Components.Mjml6.RootComponent mjml6Root && !string.Equals(mjml6Root.SupportDarkMode, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            DarkModeValidator.Validate(root, context.Renderer, errors);
+        }
     }
 }

@@ -7,7 +7,6 @@ namespace Mjml.Net;
 public sealed partial class MjmlRenderContext : IHtmlRenderer, IHtmlAttrRenderer
 {
     private readonly RenderStack<RenderBuffer> buffers = new RenderStack<RenderBuffer>();
-    private readonly HashSet<string> analyzedFonts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     internal RenderBuffer Buffer
     {
@@ -21,14 +20,15 @@ public sealed partial class MjmlRenderContext : IHtmlRenderer, IHtmlAttrRenderer
 
     private void ClearRenderData()
     {
-        analyzedFonts.Clear();
         // Some buffers might get lost.
         buffers.Clear();
     }
 
     public void StartBuffer()
     {
-        buffers.Push(new RenderBuffer(mjmlOptions.Beautify));
+        buffers.Push(context.Version == MjmlVersion.Mjml6
+            ? new Mjml6RenderBuffer(mjmlOptions.Beautify, context.SupportOutlookClassic)
+            : new RenderBuffer(mjmlOptions.Beautify));
     }
 
     public IBuffer EndBuffer()
@@ -160,7 +160,7 @@ public sealed partial class MjmlRenderContext : IHtmlRenderer, IHtmlAttrRenderer
             return;
         }
 
-        if (!analyzedFonts.Add(value))
+        if (!context.FontFamilies.Add(value))
         {
             return;
         }

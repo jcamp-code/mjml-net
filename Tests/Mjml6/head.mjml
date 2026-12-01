@@ -1,0 +1,18 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Title</mj-title>
+    <mj-preview>First</mj-preview>
+    <mj-preview>Preview</mj-preview>
+    <mj-font name="Raleway" href="https://fonts.googleapis.com/css?family=Raleway" />
+    <mj-style>.red { color: red; }</mj-style>
+    <mj-raw><style>.raw { color: blue; }</style></mj-raw>
+    <mj-raw><!--[if mso]><style>.mso { color: green; }</style><![endif]--></mj-raw>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text font-family="Raleway, Arial">Text</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

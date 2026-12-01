@@ -113,6 +113,9 @@ dotnet_diagnostic.MA0111.severity = none
 # RECS0001: Partial classes with single part.
 dotnet_diagnostic.RECS0001.severity = none
 
+# RECS0082: Parameter has the same name as a member and hides it, also reported for positional records
+dotnet_diagnostic.RECS0082.severity = none
+
 # RECS0129: Removes 'internal' modifiers that are not required
 dotnet_diagnostic.RECS0129.severity = none
 

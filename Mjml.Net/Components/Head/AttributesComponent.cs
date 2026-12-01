@@ -60,6 +60,8 @@ public partial class AttributesComponent : HeadComponentBase
                 case HtmlTokenKind.Tag:
                     var tagName = htmlReader.Name;
 
+                    ReadElement(htmlReader, tagName);
+
                     for (var i = 0; i < htmlReader.AttributeCount; i++)
                     {
                         var attributeName = htmlReader.GetAttributeName(i);
@@ -72,6 +74,10 @@ public partial class AttributesComponent : HeadComponentBase
                     break;
             }
         }
+    }
+
+    protected virtual void ReadElement(IHtmlReader htmlReader, string tagName)
+    {
     }
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)

@@ -1,4 +1,6 @@
-﻿namespace Mjml.Net;
+﻿using Mjml.Net.Internal;
+
+namespace Mjml.Net;
 
 public record struct AttributeKey(string ClassOrType, string Name);
 
@@ -15,6 +17,10 @@ public sealed class GlobalContext
     private IFileLoader? fileLoader;
     private string? breakpoint;
 
+    // The attributes that are set on the elements themselves, which only MJML 6 needs. Created on first use, so that
+    // MJML 5 pays nothing for it.
+    private HashSet<(Binder Binder, string Name)>? ownAttributes;
+
     public Dictionary<(Type Type, object Identifier), GlobalData> GlobalData { get; } = [];
 
     public IReadOnlyDictionary<AttributeKey, string> AttributesByClass => attributesByClass;
@@ -26,6 +32,18 @@ public sealed class GlobalContext
     public MjmlOptions Options { get; set; }
 
     public bool Async { get; set; }
+
+    public MjmlVersion Version { get; set; }
+
+    public bool UsesVml { get; set; }
+
+    public bool SupportDarkMode { get; set; }
+
+    public bool SupportOutlookClassic { get; set; } = true;
+
+    public bool ForceOwaDesktop { get; set; }
+
+    internal HashSet<string> FontFamilies { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     public string Breakpoint
     {
@@ -43,6 +61,13 @@ public sealed class GlobalContext
         GlobalData.Clear();
         fileLoader = null;
         breakpoint = null;
+        UsesVml = false;
+        SupportDarkMode = false;
+        SupportOutlookClassic = true;
+        ForceOwaDesktop = false;
+        FontFamilies.Clear();
+        ownAttributes?.Clear();
+        Version = MjmlVersion.Mjml5;
         attributesByClass.Clear();
         attributesByName.Clear();
         attributesByParentClass.Clear();
@@ -82,6 +107,16 @@ public sealed class GlobalContext
 
         // Also index the attributes by type, so that binding can iterate over the attributes of an element type.
         GetOrAddAttributes(attributesByType, type)[name] = value;
+    }
+
+    internal void AddOwnAttribute(Binder binder, string name)
+    {
+        (ownAttributes ??= []).Add((binder, name));
+    }
+
+    internal bool IsOwnAttribute(Binder binder, string name)
+    {
+        return ownAttributes?.Contains((binder, name)) == true;
     }
 
     internal Dictionary<string, string>? GetTypeAttributes(string type)

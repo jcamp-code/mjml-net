@@ -1,0 +1,48 @@
+<mjml support-outlook-classic="false" lang="en">
+  <mj-head>
+    <mj-font name="Raleway" href="https://fonts.googleapis.com/css?family=Raleway" />
+    <mj-style>.custom { color: red; }</mj-style>
+  </mj-head>
+  <mj-body background-color="#f4f4f4">
+    <mj-wrapper gap="10px" background-color="#ffffff">
+      <mj-section background-url="https://mjml.io/bg.png" background-size="cover" padding="20px">
+        <mj-column padding="10px">
+          <mj-text height="60px" font-family="Raleway, Arial">Text with height</mj-text>
+          <mj-button align="left" href="https://mjml.io">Left button</mj-button>
+          <mj-divider />
+          <mj-divider width="200px" align="right" />
+        </mj-column>
+      </mj-section>
+      <mj-section>
+        <mj-group>
+          <mj-column><mj-image src="https://mjml.io/a.png" /></mj-column>
+          <mj-column><mj-spacer /></mj-column>
+        </mj-group>
+      </mj-section>
+    </mj-wrapper>
+    <mj-hero height="200px" background-url="https://mjml.io/hero.png" background-height="200px" background-width="600px">
+      <mj-text>Hero</mj-text>
+    </mj-hero>
+    <mj-section>
+      <mj-column>
+        <mj-navbar hamburger="hamburger">
+          <mj-navbar-link href="/a">A</mj-navbar-link>
+          <mj-navbar-link href="/b">B</mj-navbar-link>
+        </mj-navbar>
+        <mj-social>
+          <mj-social-element name="facebook" href="https://mjml.io">Facebook</mj-social-element>
+        </mj-social>
+        <mj-carousel>
+          <mj-carousel-image src="https://mjml.io/1.png" />
+          <mj-carousel-image src="https://mjml.io/2.png" />
+        </mj-carousel>
+        <mj-accordion>
+          <mj-accordion-element>
+            <mj-accordion-title>Title</mj-accordion-title>
+            <mj-accordion-text>Text</mj-accordion-text>
+          </mj-accordion-element>
+        </mj-accordion>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

@@ -1,0 +1,12 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-image src="https://mjml.io/a.png" />
+        <mj-image src="https://mjml.io/b.png" width="200px" href="https://mjml.io" alt="Linked" title="Title" />
+        <mj-image src="https://mjml.io/c.png" border="2px solid #ff0000" border-radius="8px" fluid-on-mobile="true" />
+        <mj-image src="https://mjml.io/d.png" border-left="3px solid red" height="120px" max-height="100px" align="right" />
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

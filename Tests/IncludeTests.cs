@@ -6,16 +6,17 @@ namespace Tests;
 
 public class IncludeTests
 {
-    [Fact]
-    public void Should_render()
+    [Theory]
+    [MemberData(nameof(ComplexTests.VersionCases), MemberType = typeof(ComplexTests))]
+    public void Should_render(MjmlVersion version)
     {
-        var renderedNode = CompileWithNode();
-        var renderedNet = CompileWithNet();
+        var renderedNode = CompileWithNode(version);
+        var renderedNet = CompileWithNet(version);
 
         AssertHelpers.HtmlAssert("include", renderedNet, renderedNode, true);
     }
 
-    private static string CompileWithNet()
+    private static string CompileWithNet(MjmlVersion version)
     {
         var source = File.ReadAllText($"Templates/include/about.mjml");
 
@@ -37,14 +38,14 @@ public class IncludeTests
             Validator = StrictValidator.Instance
         };
 
-        var (html, errors) = new MjmlRenderer().Render(source, options);
+        var (html, errors) = new MjmlRenderer(version).Render(source, options);
 
         Assert.DoesNotContain(errors, x => x.Type != ValidationErrorType.UnknownAttribute);
         return html;
     }
 
-    private static string CompileWithNode()
+    private static string CompileWithNode(MjmlVersion version)
     {
-        return NodeMjml.Compile(Path.Combine(AppContext.BaseDirectory, "Templates", "include", "about.mjml"));
+        return NodeMjml.Compile(Path.Combine(AppContext.BaseDirectory, "Templates", "include", "about.mjml"), version);
     }
 }

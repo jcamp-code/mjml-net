@@ -3,6 +3,7 @@ using Mjml.Net.Components.Body;
 using Mjml.Net.Components.Head;
 using Mjml.Net.Helpers;
 using Mjml.Net.Internal;
+using Mjml6 = Mjml.Net.Components.Mjml6;
 
 namespace Mjml.Net;
 
@@ -24,46 +25,98 @@ public sealed partial class MjmlRenderer : IMjmlRenderer
     /// Initializes a new instance of the <see cref="MjmlRenderer"/> class.
     /// </summary>
     public MjmlRenderer()
+        : this(MjmlVersion.Mjml5)
     {
+    }
+
+    public MjmlRenderer(MjmlVersion version)
+    {
+        Version = version;
+
         // Use direct factories, because new T() in a generic method uses Activator.CreateInstance.
-        AddFactory(() => new AccordionComponent());
-        AddFactory(() => new AccordionElementComponent());
-        AddFactory(() => new AccordionTextComponent());
-        AddFactory(() => new AccordionTitleComponent());
-        AddFactory(() => new AttributesComponent());
-        AddFactory(() => new BodyComponent());
         AddFactory(() => new BreakpointComponent());
-        AddFactory(() => new ButtonComponent());
-        AddFactory(() => new CarouselComponent());
-        AddFactory(() => new CarouselImageComponent());
-        AddFactory(() => new ColumnComponent());
-        AddFactory(() => new DividerComponent());
         AddFactory(() => new FontComponent());
-        AddFactory(() => new GroupComponent());
         AddFactory(() => new HeadComponent());
-        AddFactory(() => new HeroComponent());
         AddFactory(() => new IncludeComponent());
-        AddFactory(() => new ImageComponent());
-        AddFactory(() => new MsoButtonComponent());
-        AddFactory(() => new NavbarComponent());
-        AddFactory(() => new NavbarLinkComponent());
-        AddFactory(() => new PreviewComponent());
         AddFactory(() => new RawComponent());
-        AddFactory(() => new RootComponent());
-        AddFactory(() => new SectionComponent());
-        AddFactory(() => new SocialComponent());
-        AddFactory(() => new SocialElementComponent());
-        AddFactory(() => new SpacerComponent());
         AddFactory(() => new StyleComponent());
-        AddFactory(() => new TableComponent());
-        AddFactory(() => new TextComponent());
         AddFactory(() => new TitleComponent());
-        AddFactory(() => new WrapperComponent());
+
+        if (version == MjmlVersion.Mjml6)
+        {
+            AddMjml6Components();
+        }
+        else
+        {
+            AddMjml5Components();
+        }
 
         Add(new FontHelper());
         Add(new PreviewHelper());
         Add(new StyleHelper());
         Add(new TitleHelper());
+    }
+
+    public MjmlVersion Version { get; }
+
+    private void AddMjml5Components()
+    {
+        AddFactory(() => new AttributesComponent());
+        AddFactory(() => new PreviewComponent());
+        AddFactory(() => new RootComponent());
+        AddFactory(() => new AccordionComponent());
+        AddFactory(() => new AccordionElementComponent());
+        AddFactory(() => new AccordionTextComponent());
+        AddFactory(() => new AccordionTitleComponent());
+        AddFactory(() => new BodyComponent());
+        AddFactory(() => new ButtonComponent());
+        AddFactory(() => new CarouselComponent());
+        AddFactory(() => new CarouselImageComponent());
+        AddFactory(() => new ColumnComponent());
+        AddFactory(() => new DividerComponent());
+        AddFactory(() => new GroupComponent());
+        AddFactory(() => new HeroComponent());
+        AddFactory(() => new ImageComponent());
+        AddFactory(() => new MsoButtonComponent());
+        AddFactory(() => new NavbarComponent());
+        AddFactory(() => new NavbarLinkComponent());
+        AddFactory(() => new SectionComponent());
+        AddFactory(() => new SocialComponent());
+        AddFactory(() => new SocialElementComponent());
+        AddFactory(() => new SpacerComponent());
+        AddFactory(() => new TableComponent());
+        AddFactory(() => new TextComponent());
+        AddFactory(() => new WrapperComponent());
+    }
+
+    private void AddMjml6Components()
+    {
+        AddFactory(() => new Mjml6.AttributesComponent());
+        AddFactory(() => new Mjml6.PreviewComponent());
+        AddFactory(() => new Mjml6.RootComponent());
+        AddFactory(() => new Mjml6.AccordionComponent());
+        AddFactory(() => new Mjml6.AccordionElementComponent());
+        AddFactory(() => new Mjml6.AccordionTextComponent());
+        AddFactory(() => new Mjml6.AccordionTitleComponent());
+        AddFactory(() => new Mjml6.BodyComponent());
+        AddFactory(() => new Mjml6.ButtonComponent());
+        AddFactory(() => new Mjml6.CarouselComponent());
+        AddFactory(() => new Mjml6.CarouselImageComponent());
+        AddFactory(() => new Mjml6.ColumnComponent());
+        AddFactory(() => new Mjml6.DividerComponent());
+        AddFactory(() => new Mjml6.GroupComponent());
+        AddFactory(() => new Mjml6.HeroComponent());
+        AddFactory(() => new Mjml6.ImageComponent());
+        AddFactory(() => new Mjml6.MsoButtonComponent());
+        AddFactory(() => new Mjml6.NavbarComponent());
+        AddFactory(() => new Mjml6.NavbarLinkComponent());
+        AddFactory(() => new Mjml6.SectionComponent());
+        AddFactory(() => new Mjml6.SocialComponent());
+        AddFactory(() => new Mjml6.SocialElementComponent());
+        AddFactory(() => new Mjml6.SpacerComponent());
+        AddFactory(() => new Mjml6.TableComponent());
+        AddFactory(() => new Mjml6.TextComponent());
+        AddFactory(() => new Mjml6.WrapperComponent());
     }
 
     /// <inheritdoc />

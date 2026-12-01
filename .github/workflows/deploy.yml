@@ -23,7 +23,8 @@ jobs:
 
     - name: install mjml
       run: |
-        npm ci --prefix Tests/node
+        npm ci --prefix Tests/node5
+        npm ci --prefix Tests/node6
 
     - name: test
       run: |

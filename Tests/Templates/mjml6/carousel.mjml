@@ -1,0 +1,24 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-carousel>
+          <mj-carousel-image src="https://www.mailjet.com/wp-content/uploads/2019/07/Ribbon_Wonder.png" />
+          <mj-carousel-image src="https://www.mailjet.com/wp-content/uploads/2019/07/Ribbon_Fun.png" href="https://mjml.io" target="_blank" />
+          <mj-carousel-image src="https://www.mailjet.com/wp-content/uploads/2019/07/Ribbon_Smile.png" css-class="third" alt="Smile" />
+        </mj-carousel>
+      </mj-column>
+    </mj-section>
+    <mj-section>
+      <mj-column>
+        <mj-carousel align="left" icon-width="30px" tb-width="60px" tb-hover-border-color="#ff0000" tb-selected-border-color="#00ff00" border-radius="0px" thumbnails="supported">
+          <mj-carousel-image src="https://www.mailjet.com/wp-content/uploads/2019/07/Ribbon_Wonder.png" thumbnails-src="https://www.mailjet.com/wp-content/uploads/2019/07/Ribbon_Fun.png" aria-label="First slide" />
+          <mj-carousel-image src="https://www.mailjet.com/wp-content/uploads/2019/07/Ribbon_Smile.png" border-radius="10px" />
+        </mj-carousel>
+        <mj-carousel thumbnails="hidden">
+          <mj-carousel-image src="https://www.mailjet.com/wp-content/uploads/2019/07/Ribbon_Wonder.png" />
+        </mj-carousel>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

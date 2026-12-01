@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body>
+    <mj-hero mode="fluid-height" background-url="https://mjml.io/hero.png" background-width="600px" background-height="300px" inner-padding="10px" padding="20px">
+      <mj-text>Hero</mj-text>
+    </mj-hero>
+  </mj-body>
+</mjml>

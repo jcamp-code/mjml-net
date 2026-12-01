@@ -15,6 +15,12 @@ public sealed class PreviewHelper : IHelper
             return;
         }
 
+        if (context.Version == MjmlVersion.Mjml6)
+        {
+            RenderPreview6(renderer, context);
+            return;
+        }
+
         if (context.GlobalData.Values.OfType<Preview>().Any())
         {
             renderer.StartElement("div")
@@ -27,5 +33,23 @@ public sealed class PreviewHelper : IHelper
 
             renderer.EndElement("div");
         }
+    }
+
+    private static void RenderPreview6(IHtmlRenderer renderer, GlobalContext context)
+    {
+        // Like MJML 6, the last preview wins.
+        var preview = context.GlobalData.Values.OfType<Preview>().LastOrDefault();
+
+        if (preview == null)
+        {
+            return;
+        }
+
+        renderer.StartElement("div")
+            .Attr("style", "display:none;font-size:1px;color:#ffffff;line-height:1px;height:0px;width:0px;opacity:0;overflow:hidden;");
+
+        renderer.Content(preview.Value);
+
+        renderer.EndElement("div");
     }
 }

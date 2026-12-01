@@ -182,6 +182,11 @@ internal class HtmlReaderWrapper : IHtmlReader
 
     public InnerTextOrHtml ReadInnerHtml()
     {
+        return ReadInnerHtml(false);
+    }
+
+    public InnerTextOrHtml ReadInnerHtml(bool exactComments)
+    {
         var sb = DefaultPools.StringBuilders.Get();
         try
         {
@@ -222,9 +227,10 @@ internal class HtmlReaderWrapper : IHtmlReader
                         contentEnd = sb.Length;
                         break;
                     case HtmlTokenKind.Comment:
-                        sb.Append("<!-- ");
+                        // MJML 6 keeps comments as they are, which matters for conditional comments.
+                        sb.Append(exactComments ? "<!--" : "<!-- ");
                         sb.Append(impl.TextAsMemory.Span);
-                        sb.Append(" -->");
+                        sb.Append(exactComments ? "-->" : " -->");
                         contentEnd = sb.Length;
                         break;
                     case HtmlTokenKind.EndTag:

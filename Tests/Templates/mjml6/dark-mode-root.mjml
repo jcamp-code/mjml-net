@@ -1,0 +1,12 @@
+<mjml support-dark-mode="TRUE" owa="desktop">
+  <mj-body>
+    <mj-section background-url="https://mjml.io/bg.png">
+      <mj-column>
+        <mj-text>Dark mode metas and the OWA queries</mj-text>
+      </mj-column>
+      <mj-column width="40%">
+        <mj-text>Second column</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

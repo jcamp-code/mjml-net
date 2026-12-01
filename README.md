@@ -1,6 +1,6 @@
 # MJML.NET
 
-A blazingly-fast (10x) unofficial port of [MJML 5](https://mjml.io/) (by [MailJet](https://www.mailjet.com/)) to [.NET 8 to 10](https://dotnet.microsoft.com/).
+A blazingly-fast (10x) unofficial port of [MJML 5](https://mjml.io/) (by [MailJet](https://www.mailjet.com/)) to [.NET 8 to 10](https://dotnet.microsoft.com/), with opt-in output of MJML 6.0.0-alpha.1.
 
 [![Nuget](https://img.shields.io/nuget/v/Mjml.Net)](https://www.nuget.org/packages/Mjml.Net)
 
@@ -108,6 +108,25 @@ public static void Main (string[] args) {
 }
 ```
 
+### MJML 6
+
+By default the renderer produces the output of MJML 5.4.1. Pass `MjmlVersion.Mjml6` to the constructor to render like MJML 6.0.0-alpha.1 instead:
+
+```csharp
+var mjmlRenderer = new MjmlRenderer(MjmlVersion.Mjml6);
+
+var (html, errors) = mjmlRenderer.Render(text, options);
+```
+
+The MJML 6 mode is a prerelease feature, because MJML 6 itself is still an alpha version. It supports:
+
+* The new HTML of the components, the new defaults and the new attributes, like the ARIA attributes, `container-border-radius`, `multiline` on `mj-button`, `normalize-elements` on `mj-text` and `fill-space` on `mj-preview`.
+* `support-outlook-classic="false"` and `support-dark-mode="true"` on the `mjml` element.
+* The dark mode attributes with the `--dark` suffix, including dark images for Outlook.com with `support-dark-mode-image="outlook"`.
+* The responsive attributes with the `--responsive` suffix and the responsive layouts of `mj-navbar`, `mj-social` and `mj-table` (`layout--responsive`).
+
+Like MJML, the MJML 6 mode inlines the styles of `<mj-style inline="inline">`, which needs the post processor (see "Inline Styles and Html Attributes").
+
 ## Options
 You can also specify options to the MJML parser.
 
@@ -129,9 +148,9 @@ You can also specify options to the MJML parser.
 
 ## Supported Components
 
-`MJML.NET` tries to implement all functionality `1-2-1` with the MJML project and currently targets MJML 5.4.1. However, due to JavaScript not being a typed language this means there has been considerate refactoring to the code to make it more aligned with C# typed requirements. 
+`MJML.NET` tries to implement all functionality `1-2-1` with the MJML project and currently targets MJML 5.4.1, and MJML 6.0.0-alpha.1 in the MJML 6 mode. However, due to JavaScript not being a typed language this means there has been considerate refactoring to the code to make it more aligned with C# typed requirements. 
 
-Some tests compare the output with the official MJML compiler. They use the version pinned in `Tests/node/package.json`, so install it once with `npm ci --prefix Tests/node` (Node.js 22.22, 24.15 or later, as required by its dependencies).
+Some tests compare the output with the official MJML compiler of both versions. They use the versions pinned in `Tests/node5/package.json` and `Tests/node6/package.json`, so install them once with `npm ci --prefix Tests/node5` and `npm ci --prefix Tests/node6` (Node.js 22.22, 24.15 or later, as required by their dependencies).
 
 | Type | Component                                                               | Implemented        | Tests              | State            |
 |------|-------------------------------------------------------------------------|--------------------|--------------------|------------------|

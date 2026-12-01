@@ -1,0 +1,27 @@
+<mjml>
+  <mj-body width="500px" background-color="#eeeeee" css-class="body">
+    <mj-wrapper gap="20px" padding="10px" background-color="#ffffff" border-radius="4px">
+      <mj-section background-color="#f0f0f0" direction="rtl">
+        <mj-column width="40%" padding="10px" border="1px solid #ccc" vertical-align="middle"><mj-text>A</mj-text></mj-column>
+        <mj-column width="60%" background-color="#fff" inner-background-color="#eee" padding-left="4px"><mj-text>B</mj-text></mj-column>
+      </mj-section>
+      <mj-section background-url="https://mjml.io/bg.png" background-size="cover" background-repeat="no-repeat" padding="30px 10px 20px 5px">
+        <mj-column><mj-button align="left">Left</mj-button><mj-button>Center</mj-button></mj-column>
+      </mj-section>
+    </mj-wrapper>
+    <mj-section full-width="full-width" background-url="https://mjml.io/bg.png" background-position="bottom right" gutter="20px">
+      <mj-column><mj-text>One</mj-text></mj-column>
+      <mj-column><mj-text>Two</mj-text></mj-column>
+      <mj-column><mj-text>Three</mj-text></mj-column>
+    </mj-section>
+    <mj-section gutter="4%" text-align="left">
+      <mj-group background-color="#ddd" direction="rtl">
+        <mj-column><mj-text>G1</mj-text></mj-column>
+        <mj-column><mj-text>G2</mj-text></mj-column>
+      </mj-group>
+    </mj-section>
+    <mj-hero height="200px" background-color="#000" padding-top="30px">
+      <mj-button>Fixed</mj-button>
+    </mj-hero>
+  </mj-body>
+</mjml>
