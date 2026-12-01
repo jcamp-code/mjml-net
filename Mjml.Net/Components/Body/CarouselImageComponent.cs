@@ -16,7 +16,7 @@ public partial class CarouselImageComponent : BodyComponentBase
     [Bind("alt", BindType.String)]
     public string? Alt;
 
-    [Bind("border-radius", BindType.FourPixelsOrPercent)]
+    [Bind("border-radius")]
     public string? BorderRadius;
 
     [Bind("href", BindType.String)]
@@ -34,7 +34,7 @@ public partial class CarouselImageComponent : BodyComponentBase
     [Bind("tb-border", BindType.String)]
     public string? TbBorder;
 
-    [Bind("tb-border-radius", BindType.FourPixelsOrPercent)]
+    [Bind("tb-border-radius")]
     public string? TbBorderRadius;
 
     [Bind("tb-width", BindType.Pixels)]

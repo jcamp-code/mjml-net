@@ -30,7 +30,7 @@ public partial class ImageComponent : BodyComponentBase
     [Bind("border-left")]
     public string? BorderLeft;
 
-    [Bind("border-radius", BindType.FourPixelsOrPercent)]
+    [Bind("border-radius")]
     public string? BorderRadius;
 
     [Bind("border-right")]

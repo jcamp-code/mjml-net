@@ -58,8 +58,8 @@ public partial class AccordionTextComponent : BodyComponentBase
             .Class("mj-accordion-content");
 
         renderer.StartElement("table") // Style table
-            .Attr("cell-padding", "0")
-            .Attr("cell-spacing", "0")
+            .Attr("cellpadding", "0")
+            .Attr("cellspacing", "0")
             .Style("border-bottom", Border)
             .Style("width", "100%");
 
@@ -69,7 +69,7 @@ public partial class AccordionTextComponent : BodyComponentBase
         renderer.StartElement("td") // Style td
             .Class(CssClass)
             .Style("background", BackgroundColor)
-            .Style("font-family", FontFamily)
+            .Style("font-family", AccordionElementComponent.ResolveFontFamily(this, FontFamily))
             .Style("font-size", FontSize)
             .Style("font-weight", FontWeight)
             .Style("letter-spacing", LetterSpacing)

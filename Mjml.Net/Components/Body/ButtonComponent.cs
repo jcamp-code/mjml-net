@@ -31,7 +31,7 @@ public partial class ButtonComponent : BodyComponentBase
     [Bind("border-left")]
     public string? BorderLeft;
 
-    [Bind("border-radius", BindType.PixelsOrPercent)]
+    [Bind("border-radius")]
     public string BorderRadius = "3px";
 
     [Bind("border-right")]

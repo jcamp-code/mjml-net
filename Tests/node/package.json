@@ -1,0 +1,8 @@
+{
+    "name": "mjml-net-tests",
+    "private": true,
+    "description": "Runs the official MJML (JavaScript) compiler for the tests that compare Mjml.Net with it.",
+    "dependencies": {
+        "mjml": "5.4.1"
+    }
+}

@@ -30,11 +30,8 @@ public partial class HeroComponent : BodyComponentBase
     [Bind("background-width", BindType.PixelsOrPercent)]
     public string? BackgroundWidth;
 
-    [Bind("border-radius", BindType.PixelsOrPercent)]
+    [Bind("border-radius")]
     public string? BorderRadius;
-
-    [Bind("container-background-color", BindType.Color)]
-    public string? ContainerBackgroundColor;
 
     [Bind("height", BindType.PixelsOrPercent)]
     public string Height = "0px";
@@ -87,8 +84,8 @@ public partial class HeroComponent : BodyComponentBase
 
         var innerWidth =
             ActualWidth -
-            UnitParser.Parse(PaddingTop).Value -
-            UnitParser.Parse(PaddingBottom).Value;
+            UnitParser.Parse(PaddingLeft).Value -
+            UnitParser.Parse(PaddingRight).Value;
 
         MeasureChildren(context, innerWidth);
     }
@@ -101,7 +98,7 @@ public partial class HeroComponent : BodyComponentBase
 
         if (BackgroundUrl != null)
         {
-            backgroundString = FormattableString.Invariant($"{backgroundString} url({BackgroundUrl}) no-repeat {BackgroundPosition} / cover");
+            backgroundString = FormattableString.Invariant($"{backgroundString} url('{BackgroundUrl}') no-repeat {BackgroundPosition} / cover");
         }
 
         var backgroundRatio = Math.Round(100 *
@@ -163,11 +160,10 @@ public partial class HeroComponent : BodyComponentBase
         {
             static void MagicId(IHtmlRenderer renderer, double backgroundRatio)
             {
-                renderer.StartElement("td") // Style td-fluid
+                renderer.StartElement("td", true) // Style td-fluid
                     .Style("mso-padding-bottom-alt", "0")
                     .Style("padding-bottom", $"{backgroundRatio}%")
                     .Style("width", "0.01%");
-                renderer.EndElement("td");
             }
 
             MagicId(renderer, backgroundRatio);
@@ -210,7 +206,8 @@ public partial class HeroComponent : BodyComponentBase
                 .Style("padding-left", PaddingLeft)
                 .Style("padding-right", PaddingRight)
                 .Style("padding-top", PaddingTop)
-                .Style("vertical-align", VerticalAlign);
+                .Style("vertical-align", VerticalAlign)
+                .Style("height", $"{height}px");
 
             RenderContent(renderer, context);
 
@@ -233,6 +230,9 @@ public partial class HeroComponent : BodyComponentBase
 
     private void RenderContent(IHtmlRenderer renderer, GlobalContext context)
     {
+        // Like the children, the Outlook table excludes the horizontal padding of the hero.
+        var innerWidth = (int)(ActualWidth - UnitParser.Parse(PaddingLeft).Value - UnitParser.Parse(PaddingRight).Value);
+
         renderer.StartConditional("<!--[if mso | IE]>");
         {
             renderer.StartElement("table") // Style: outlook-inner-table
@@ -240,18 +240,18 @@ public partial class HeroComponent : BodyComponentBase
                 .Attr("border", "0")
                 .Attr("cellpadding", "0")
                 .Attr("cellspacing", "0")
-                .Attr("width", $"{ActualWidth}")
-                .Style("width", $"{ActualWidth}px");
+                .Attr("width", $"{innerWidth}")
+                .Style("width", $"{innerWidth}px");
 
             renderer.StartElement("tr");
 
             renderer.StartElement("td") // Style: outlook-inner-td
                 .Style("background-color", InnerBackgroundColor)
-                .Style("inner-padding", InnerPadding)
-                .Style("inner-padding-bottom", InnerPaddingBottom)
-                .Style("inner-padding-left", InnerPaddingLeft)
-                .Style("inner-padding-right", InnerPaddingRight)
-                .Style("inner-padding-top", InnerPaddingTop);
+                .Style("padding", InnerPadding)
+                .Style("padding-bottom", InnerPaddingBottom)
+                .Style("padding-left", InnerPaddingLeft)
+                .Style("padding-right", InnerPaddingRight)
+                .Style("padding-top", InnerPaddingTop);
         }
         renderer.EndConditional("<![endif]-->");
 
@@ -261,7 +261,12 @@ public partial class HeroComponent : BodyComponentBase
             .Style("background-color", InnerBackgroundColor)
             .Style("float", Align)
             .Style("margin", "0px auto")
-            .Style("width", Width);
+            .Style("width", Width)
+            .Style("padding", InnerPadding)
+            .Style("padding-bottom", InnerPaddingBottom)
+            .Style("padding-left", InnerPaddingLeft)
+            .Style("padding-right", InnerPaddingRight)
+            .Style("padding-top", InnerPaddingTop);
 
         renderer.StartElement("table") // Style: inner-table
             .Attr("border", "0")

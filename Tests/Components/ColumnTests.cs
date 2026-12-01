@@ -106,4 +106,46 @@ public class ColumnTests
 
         AssertHelpers.HtmlFileAssert("Components.Outputs.ColumnOneWithInnerBorder.html", result);
     }
+
+    [Fact]
+    public void Should_separate_borders_if_column_has_border_radius()
+    {
+        var source = """
+            <mj-column border-radius="5px">
+            </mj-column>
+            """;
+
+        var (result, _) = TestHelper.Render(source);
+
+        Assert.Contains("border-radius:5px;vertical-align:top;border-collapse:separate;", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Should_separate_borders_if_column_with_gutter_has_border_radius()
+    {
+        var source = """
+            <mj-column border-radius="5px" inner-border-radius="3px" padding="10px">
+            </mj-column>
+            """;
+
+        var (result, _) = TestHelper.Render(source);
+
+        // The outer table and the gutter cell use the border radius, the inner table the inner border radius.
+        Assert.Contains(@"width=""100%"" style=""border-collapse:separate;""", result, StringComparison.Ordinal);
+        Assert.Contains("border-radius:5px;border-collapse:separate;", result, StringComparison.Ordinal);
+        Assert.Contains("border-radius:3px;border-collapse:separate;", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Should_not_separate_borders_without_border_radius()
+    {
+        var source = """
+            <mj-column padding="10px">
+            </mj-column>
+            """;
+
+        var (result, _) = TestHelper.Render(source);
+
+        Assert.DoesNotContain("border-collapse", result, StringComparison.Ordinal);
+    }
 }

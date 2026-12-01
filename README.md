@@ -1,6 +1,6 @@
 # MJML.NET
 
-A blazingly-fast (10x) unofficial port of [MJML 4](https://mjml.io/) (by [MailJet](https://www.mailjet.com/)) to [.NET 8 to 10](https://dotnet.microsoft.com/).
+A blazingly-fast (10x) unofficial port of [MJML 5](https://mjml.io/) (by [MailJet](https://www.mailjet.com/)) to [.NET 8 to 10](https://dotnet.microsoft.com/).
 
 [![Nuget](https://img.shields.io/nuget/v/Mjml.Net)](https://www.nuget.org/packages/Mjml.Net)
 
@@ -21,7 +21,7 @@ A blazingly-fast (10x) unofficial port of [MJML 4](https://mjml.io/) (by [MailJe
 </p>
 
 <p align="center">
-You can find out more about MJML 4 from the official website. 
+You can find out more about MJML from the official website. 
 </p>
 
 <p align="center">
@@ -129,7 +129,9 @@ You can also specify options to the MJML parser.
 
 ## Supported Components
 
-`MJML.NET` tries to implement all functionality `1-2-1` with the MJML 4 project. However, due to JavaScript not being a typed language this means there has been considerate refactoring to the code to make it more aligned with C# typed requirements. 
+`MJML.NET` tries to implement all functionality `1-2-1` with the MJML project and currently targets MJML 5.4.1. However, due to JavaScript not being a typed language this means there has been considerate refactoring to the code to make it more aligned with C# typed requirements. 
+
+Some tests compare the output with the official MJML compiler. They use the version pinned in `Tests/node/package.json`, so install it once with `npm ci --prefix Tests/node` (Node.js 22.22, 24.15 or later, as required by its dependencies).
 
 | Type | Component                                                               | Implemented        | Tests              | State            |
 |------|-------------------------------------------------------------------------|--------------------|--------------------|------------------|

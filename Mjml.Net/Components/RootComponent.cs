@@ -73,9 +73,13 @@ public partial class RootComponent : Component
 
     private static void RenderBody(IHtmlRenderer renderer, GlobalContext context)
     {
+        var attributes = context.GlobalData.Values.OfType<BodyAttributes>().FirstOrDefault();
+
         renderer.StartElement("body")
-            .Style("background-color", context.GlobalData.Values.OfType<Background>().FirstOrDefault()?.Color)
-            .Style("word-spacing", "normal");
+            .Attr("id", attributes?.Id)
+            .Class(attributes?.CssClass)
+            .Style("word-spacing", "normal")
+            .Style("background-color", attributes?.BackgroundColor);
 
         renderer.RenderHelpers(HelperTarget.BodyStart);
 

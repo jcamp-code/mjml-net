@@ -65,4 +65,22 @@ public class SectionTests
 
         AssertHelpers.HtmlFileAssert("Components.Outputs.SectionWithGroups.html", result);
     }
+
+    [Fact]
+    public void Should_round_outlook_column_widths()
+    {
+        var source = """
+            <mj-section padding-left="10px" padding-right="0">
+                <mj-column></mj-column>
+                <mj-column></mj-column>
+                <mj-column></mj-column>
+            </mj-section>
+            """;
+
+        var (result, _) = TestHelper.Render(source);
+
+        // 590px / 3 = 196.666...px
+        Assert.Contains("vertical-align:top;width:197px;", result, StringComparison.Ordinal);
+        Assert.DoesNotContain("196.66", result, StringComparison.Ordinal);
+    }
 }

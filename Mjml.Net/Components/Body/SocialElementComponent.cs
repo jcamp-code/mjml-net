@@ -22,7 +22,10 @@ public partial class SocialElementComponent : BodyComponentBase
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
 
-    [Bind("border-radius", BindType.PixelsOrPercent)]
+    [Bind("border")]
+    public string Border = "0";
+
+    [Bind("border-radius")]
     public string BorderRadius = "3px";
 
     [Bind("color", BindType.Color)]
@@ -152,6 +155,7 @@ public partial class SocialElementComponent : BodyComponentBase
             .Attr("srcset", Srcset)
             .Attr("title", Title)
             .Attr("width", $"{UnitParser.Parse(IconSize).Value}")
+            .Style("border", Border)
             .Style("border-radius", BorderRadius)
             .Style("display", "block");
 
@@ -170,6 +174,7 @@ public partial class SocialElementComponent : BodyComponentBase
         {
             renderer.StartElement("td") // Style tdText
                 .Style("padding", TextPadding)
+                .Style("text-align", Align)
                 .Style("vertical-align", "middle");
 
             if (Href != null)

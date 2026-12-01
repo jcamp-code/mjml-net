@@ -218,6 +218,35 @@ public class ValidationTests
         Assert.Empty(errors);
     }
 
+    [Fact]
+    public void Should_accept_any_string_as_border_radius()
+    {
+        var source = """
+            <mjml>
+                <mj-body>
+                    <mj-section border-radius="4px 8px">
+                        <mj-column border-radius="10px / 20px" inner-border-radius="1em">
+                            <mj-image src="https://example.com/image.png" border-radius="50% / 10%" />
+                            <mj-button border-radius="2px 4px">Text</mj-button>
+                            <mj-social border-radius="5px 3px">
+                                <mj-social-element name="facebook" border-radius="calc(2px + 1px)"></mj-social-element>
+                            </mj-social>
+                            <mj-carousel border-radius="4px 8px" tb-border-radius="4px 8px">
+                                <mj-carousel-image src="https://example.com/image.png" border-radius="1em" tb-border-radius="1em" />
+                            </mj-carousel>
+                        </mj-column>
+                    </mj-section>
+                    <mj-hero border-radius="1em 2em">
+                    </mj-hero>
+                </mj-body>
+            </mjml>
+            """;
+
+        var errors = Render(source);
+
+        Assert.Empty(errors);
+    }
+
     private string[] Render(string source, IValidator? validator = null)
     {
         var result = sut.Render(source, new MjmlOptions

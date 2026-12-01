@@ -4,7 +4,7 @@ namespace Mjml.Net.Components;
 
 public sealed record BodyBuffer(IBuffer? Buffer) : GlobalData;
 
-public sealed record Background(string Color) : GlobalData;
+public sealed record BodyAttributes(string? Id, string? CssClass, string? BackgroundColor) : GlobalData;
 
 public sealed record HeadBuffer(IBuffer? Buffer) : GlobalData;
 

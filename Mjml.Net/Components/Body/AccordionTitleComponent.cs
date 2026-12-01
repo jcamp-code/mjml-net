@@ -76,8 +76,8 @@ public partial class AccordionTitleComponent : BodyComponentBase
             .Class("mj-accordion-title");
 
         renderer.StartElement("table") // Style table
-            .Attr("cell-spacing", "0")
-            .Attr("cell-padding", "0")
+            .Attr("cellspacing", "0")
+            .Attr("cellpadding", "0")
             .Style("border-bottom", Border)
             .Style("width", "100%");
 
@@ -108,7 +108,7 @@ public partial class AccordionTitleComponent : BodyComponentBase
             .Style("background-color", BackgroundColor)
             .Style("color", Color)
             .Style("font-size", FontSize)
-            .Style("font-size", FontFamily)
+            .Style("font-family", AccordionElementComponent.ResolveFontFamily(this, FontFamily))
             .Style("padding", Padding)
             .Style("padding-bottom", PaddingBottom)
             .Style("padding-left", PaddingLeft)

@@ -1,5 +1,7 @@
 ﻿#pragma warning disable SA1313 // Parameter names should begin with lower-case letter
 
+using System.Text;
+
 namespace Mjml.Net.Helpers;
 
 public sealed record Style(Action<IHtmlRenderer, GlobalContext> Renderer, bool Inline = false) : GlobalData
@@ -16,6 +18,11 @@ public sealed record MediaQuery(string ClassName, string Rule) : GlobalData
     {
         return new MediaQuery(className, FormattableString.Invariant($"{{\r\nwidth:{width} !important;\r\nmax-width: {width};\r\n}}"));
     }
+
+    public static MediaQuery Padding(string className, string padding)
+    {
+        return new MediaQuery(className, $"{{\r\npadding: {padding} !important;\r\n}}");
+    }
 }
 
 public sealed class StyleHelper : IHelper
@@ -28,40 +35,136 @@ public sealed class StyleHelper : IHelper
         }
 
         WriteMediaQueries(renderer, context);
-        WriteMediaQueriesThunderbird(renderer, context);
-        WriteMediaQueriesOWA(renderer, context);
         WriteOptionStyles(renderer, context);
         WriteStyles(renderer, context);
     }
 
     private static void WriteMediaQueries(IHtmlRenderer renderer, GlobalContext context)
     {
+        var mediaQueries = GroupMediaQueries(context);
+
+        if (mediaQueries == null)
+        {
+            return;
+        }
+
         renderer.StartElement("style")
             .Attr("type", "text/css");
 
         renderer.Content($"@media only screen and (min-width:{context.Breakpoint}) {{");
 
-        foreach (var mediaQuery in context.GlobalData.Values.OfType<MediaQuery>())
+        foreach (var (rule, className, others) in mediaQueries)
         {
-            renderer.Content($"  .{mediaQuery.ClassName} {mediaQuery.Rule}");
+            if (others == null)
+            {
+                renderer.Content($"  .{className} {rule}");
+            }
+            else
+            {
+                renderer.Content($"  {Selectors(className, others, ".")} {rule}");
+            }
         }
 
         renderer.Content("}");
 
         renderer.EndElement("style");
-    }
 
-    private static void WriteMediaQueriesThunderbird(IHtmlRenderer renderer, GlobalContext context)
-    {
         renderer.StartElement("style")
             .Attr("media", $"screen and (min-width:{context.Breakpoint})");
 
-        foreach (var mediaQuery in context.GlobalData.Values.OfType<MediaQuery>())
+        foreach (var (rule, className, others) in mediaQueries)
         {
-            renderer.Content($"  .moz-text-html .{mediaQuery.ClassName} {mediaQuery.Rule}");
+            if (others == null)
+            {
+                renderer.Content($"  .moz-text-html .{className} {rule}");
+            }
+            else
+            {
+                renderer.Content($"  {Selectors(className, others, ".moz-text-html .")} {rule}");
+            }
         }
 
         renderer.EndElement("style");
+
+        if (!context.Options.ForceOWAQueries)
+        {
+            return;
+        }
+
+        renderer.StartElement("style")
+            .Attr("type", "text/css");
+
+        foreach (var (rule, className, others) in mediaQueries)
+        {
+            // Like MJML, only the first selector of each group gets the prefix.
+            if (others == null)
+            {
+                renderer.Content($"  [owa] .{className} {rule}");
+            }
+            else
+            {
+                renderer.Content($"  [owa] {Selectors(className, others, ".")} {rule}");
+            }
+        }
+
+        renderer.EndElement("style");
+    }
+
+    private static string Selectors(string className, List<string> others, string prefix)
+    {
+        var sb = new StringBuilder();
+
+        sb.Append(prefix).Append(className);
+
+        foreach (var other in others)
+        {
+            sb.Append(", ").Append(prefix).Append(other);
+        }
+
+        return sb.ToString();
+    }
+
+    private static List<(string Rule, string ClassName, List<string>? Others)>? GroupMediaQueries(GlobalContext context)
+    {
+        List<(string Rule, string ClassName, List<string>? Others)>? result = null;
+
+        // Classes with the same rule share one selector list, in the order of their first appearance.
+        foreach (var item in context.GlobalData.Values)
+        {
+            if (item is not MediaQuery mediaQuery)
+            {
+                continue;
+            }
+
+            result ??= [];
+
+            var index = -1;
+
+            for (var i = 0; i < result.Count; i++)
+            {
+                if (string.Equals(result[i].Rule, mediaQuery.Rule, StringComparison.Ordinal))
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            if (index < 0)
+            {
+                result.Add((mediaQuery.Rule, mediaQuery.ClassName, null));
+            }
+            else
+            {
+                var group = result[index];
+
+                group.Others ??= [];
+                group.Others.Add(mediaQuery.ClassName);
+
+                result[index] = group;
+            }
+        }
+
+        return result;
     }
 
     private static void WriteStyles(IHtmlRenderer renderer, GlobalContext context)
@@ -116,20 +219,7 @@ public sealed class StyleHelper : IHelper
 
     private static void WriteOptionStyles(IHtmlRenderer renderer, GlobalContext context)
     {
-        renderer.StartElement("style")
-            .Attr("type", "text/css");
-
-        foreach (var style in context.Options.Styles ?? Array.Empty<Style>())
-        {
-            style.Renderer(renderer, context);
-        }
-
-        renderer.EndElement("style");
-    }
-
-    private static void WriteMediaQueriesOWA(IHtmlRenderer renderer, GlobalContext context)
-    {
-        if (!context.Options.ForceOWAQueries)
+        if (context.Options.Styles is not { Length: > 0 })
         {
             return;
         }
@@ -137,9 +227,9 @@ public sealed class StyleHelper : IHelper
         renderer.StartElement("style")
             .Attr("type", "text/css");
 
-        foreach (var mediaQuery in context.GlobalData.Values.OfType<MediaQuery>())
+        foreach (var style in context.Options.Styles ?? Array.Empty<Style>())
         {
-            renderer.Content($"  [owa] {mediaQuery.Rule}");
+            style.Renderer(renderer, context);
         }
 
         renderer.EndElement("style");
