@@ -53,6 +53,26 @@ internal sealed class OwnAttributes
         return false;
     }
 
+    public bool HasNameEndingWith(int start, string suffix)
+    {
+        for (var i = start; i < names.Count; i++)
+        {
+            var current = names[i];
+
+            if (current == null)
+            {
+                break;
+            }
+
+            if (current.EndsWith(suffix, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public void Clear()
     {
         names.Clear();

@@ -86,6 +86,11 @@ internal sealed class Binder : IBinder
         return context.IsOwnAttribute(ownStart, name);
     }
 
+    internal bool HasOwnAttributeEndingWith(string suffix)
+    {
+        return context.HasOwnAttributeEndingWith(ownStart, suffix);
+    }
+
     public bool IsExplicitAttribute(string name)
     {
         if (IsOwnAttribute(name))

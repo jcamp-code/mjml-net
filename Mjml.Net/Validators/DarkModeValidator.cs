@@ -1,9 +1,12 @@
 ﻿using Mjml.Net.Components.Mjml6;
+using Mjml.Net.Internal;
 
 namespace Mjml.Net.Validators;
 
 internal static class DarkModeValidator
 {
+    private const string DarkSuffix = "--dark";
+
     private static readonly string[] DarkModeAttributes =
     [
         "background-color--dark",
@@ -40,6 +43,12 @@ internal static class DarkModeValidator
         {
             foreach (var (tagName, names, position) in attributes.Elements)
             {
+                // All dark attributes end with the suffix, so most elements do not need a component to check them.
+                if (!HasDarkName(names))
+                {
+                    continue;
+                }
+
                 var prototype = renderer?.CreateComponent(tagName);
 
                 if (prototype != null)
@@ -49,15 +58,41 @@ internal static class DarkModeValidator
             }
         }
 
-        if (component.Binder != null)
+        var binder = component.Binder;
+
+        if (binder != null && (binder is not Binder typed || typed.HasOwnAttributeEndingWith(DarkSuffix)))
         {
-            AddError(component.AllowedFields, component.Binder.IsOwnAttribute, component.Position, errors);
+            AddError(component.AllowedFields, binder.IsOwnAttribute, component.Position, errors);
         }
 
-        foreach (var child in component.ChildNodes)
+        // Avoid the boxed enumerator of the interface.
+        if (component is Component typedComponent)
         {
-            Validate(child, renderer, errors);
+            foreach (var child in typedComponent.ChildNodes)
+            {
+                Validate(child, renderer, errors);
+            }
         }
+        else
+        {
+            foreach (var child in component.ChildNodes)
+            {
+                Validate(child, renderer, errors);
+            }
+        }
+    }
+
+    private static bool HasDarkName(List<string> names)
+    {
+        foreach (var name in names)
+        {
+            if (name.EndsWith(DarkSuffix, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void AddError(AllowedAttributes? allowedFields, Func<string, bool> isSet, SourcePosition position, ValidationErrors errors)

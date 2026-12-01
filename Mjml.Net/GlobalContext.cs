@@ -119,6 +119,11 @@ public sealed class GlobalContext
         return start > 0 && ownAttributes?.Contains(start, name) == true;
     }
 
+    internal bool HasOwnAttributeEndingWith(int start, string suffix)
+    {
+        return start > 0 && ownAttributes?.HasNameEndingWith(start, suffix) == true;
+    }
+
     internal Dictionary<string, string>? GetTypeAttributes(string type)
     {
         return attributesByType.GetValueOrDefault(type);
