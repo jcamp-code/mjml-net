@@ -127,6 +127,21 @@ The MJML 6 mode is a prerelease feature, because MJML 6 itself is still an alpha
 
 Like MJML, the MJML 6 mode inlines the styles of `<mj-style inline="inline">`, which needs the post processor (see "Inline Styles and Html Attributes").
 
+### Large Emails
+
+For large emails or high-volume sending, prefer `Render(string mjml, TextWriter output, MjmlOptions? options)` and write the HTML straight to its destination, for example a `StreamWriter` over a file stream. A result string of more than about 42,500 characters lands on the large object heap, which is only collected by gen2 garbage collections. The `TextWriter` overload never creates that string.
+
+```csharp
+using var stream = File.Create("email.html");
+using var writer = new StreamWriter(stream);
+
+var errors = mjmlRenderer.Render(text, writer, options);
+```
+
+Rendering the 21 benchmark templates this way was about 19 to 26% faster and caused no gen2 collections. With the string result there were about 300 to 500 gen2 collections per 1000 passes over the templates, roughly one every 40 to 70 renders (BenchmarkDotNet, workstation GC). The number of gen2 collections depends on the GC mode and the machine.
+
+There is no async version of this overload, and it does not run post processors. With post processors use `RenderAsync`, which always builds the HTML as a string. The writes are synchronous, so ASP.NET Core does not allow a writer over the response body unless `AllowSynchronousIO` is enabled.
+
 ## Options
 You can also specify options to the MJML parser.
 
