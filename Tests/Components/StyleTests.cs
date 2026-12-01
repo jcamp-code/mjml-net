@@ -232,4 +232,41 @@ public class StyleTests
         Assert.Contains("<div style=\"color: rgba(255, 0, 0, 1)\"></div>", result, StringComparison.Ordinal);
         Assert.DoesNotContain("color: blue\"", result, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Should_skip_inline_rules_with_invalid_selector()
+    {
+        // The stray semicolon makes the selector of the second rule invalid.
+        var source = """
+            <mjml-test>
+              <mj-head>
+                <mj-style inline="inline">
+                  .red-text div { color: red; }; .blue-text div { color: blue; }
+                </mj-style>
+              </mj-head>
+              <mj-body>
+                <mj-raw>
+                  <div class="red-text">
+                    <div></div>
+                  </div>
+                  <div class="blue-text">
+                    <p></p>
+                  </div>
+                </mj-raw>
+              </mj-body>
+            </mjml-test>
+            """;
+
+        var (result, _) = await TestHelper.RenderAsync(source, new MjmlOptions
+        {
+            PostProcessors =
+            [
+                AngleSharpPostProcessor.Default
+            ],
+            Beautify = true
+        }, helpers: [new StyleHelper()]);
+
+        Assert.Contains("<div style=\"color: rgba(255, 0, 0, 1)\"></div>", result, StringComparison.Ordinal);
+        Assert.DoesNotContain("rgba(0, 0, 255, 1)", result, StringComparison.Ordinal);
+    }
 }
