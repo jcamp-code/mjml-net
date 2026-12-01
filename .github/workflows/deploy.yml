@@ -9,17 +9,17 @@ jobs:
     runs-on: ubuntu-latest
         
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
  
     - name: setup dotnet
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
 
     - name: setup node
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@v7
       with:
-        node-version: '18'
+        node-version: '24'
 
     - name: install mjml
       run: |
@@ -35,6 +35,7 @@ jobs:
         dotnet pack Mjml.Net.PostProcessors -c Release
 
     - name: publish_login
+      if: github.event_name != 'pull_request' && github.ref_name == 'main'
       uses: NuGet/login@v1
       id: publish_login
       with:
