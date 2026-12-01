@@ -44,6 +44,7 @@ public sealed class GlobalContext
     public bool ForceOwaDesktop { get; set; }
 
     internal HashSet<string> FontFamilies { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
     public string Breakpoint
     {
         get => breakpoint ?? Options?.Breakpoint ?? "480px";
