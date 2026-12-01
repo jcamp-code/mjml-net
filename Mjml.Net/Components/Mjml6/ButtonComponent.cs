@@ -248,7 +248,8 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
 
         cellResponsiveClass = Modifiers.Responsive(context, [new ModifierDeclaration("height", HeightResponsive)]);
 
-        var width = CalculateButtonWidth(WidthResponsive, GetHorizontalPadding(InnerPaddingResponsive ?? InnerPadding));
+        // Without a responsive width there is no width to calculate, so do not parse the padding of every button.
+        var width = WidthResponsive != null ? CalculateButtonWidth(WidthResponsive, GetHorizontalPadding(InnerPaddingResponsive ?? InnerPadding)) : double.NaN;
 
         contentResponsiveClass = Modifiers.Responsive(context,
         [
