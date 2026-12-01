@@ -148,8 +148,8 @@ public partial class CarouselComponent : BodyComponentBase
     {
         renderer.StartElement("table") // Style carousel.table
             .Attr("border", "0")
-            .Attr("cell-padding", "0")
-            .Attr("cell-spacing", "0")
+            .Attr("cellpadding", "0")
+            .Attr("cellspacing", "0")
             .Attr("role", "presentation")
             .Attr("width", "100%")
             .Class("mj-carousel-main")
