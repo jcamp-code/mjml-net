@@ -58,7 +58,7 @@ public partial class BodyComponent : Component
         renderer.StartBuffer();
 
         renderer.StartElement("div")
-            .Attr("aria-label", context.GlobalData.Values.OfType<Title>().FirstOrDefault()?.Value.SinglePart())
+            .Attr("aria-label", title?.SinglePart())
             .Attr("aria-roledescription", "email")
             .Attr("dir", context.GlobalData.Values.OfType<Direction>().FirstOrDefault()?.Value)
             .Attr("lang", context.GlobalData.Values.OfType<Language>().FirstOrDefault()?.Value)
