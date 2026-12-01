@@ -108,7 +108,7 @@ public partial class AccordionTitleComponent : BodyComponentBase
             .Style("background-color", BackgroundColor)
             .Style("color", Color)
             .Style("font-size", FontSize)
-            .Style("font-size", FontFamily)
+            .Style("font-family", ResolveFontFamily())
             .Style("padding", Padding)
             .Style("padding-bottom", PaddingBottom)
             .Style("padding-left", PaddingLeft)
@@ -151,5 +151,21 @@ public partial class AccordionTitleComponent : BodyComponentBase
         }
 
         renderer.EndConditional("<!--<![endif]-->");
+    }
+
+    private string? ResolveFontFamily()
+    {
+        if (FontFamily != null)
+        {
+            return FontFamily;
+        }
+
+        // Fall back to the element and then to the accordion, like MJML does.
+        if (Parent is AccordionElementComponent element)
+        {
+            return element.FontFamily ?? (element.Parent as AccordionComponent)?.FontFamily;
+        }
+
+        return null;
     }
 }
