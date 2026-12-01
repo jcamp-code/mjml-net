@@ -14,10 +14,22 @@ internal sealed record Modifiers : GlobalData
     private const string DarkMediaQuery = "(prefers-color-scheme: dark)";
     private const string OutlookSelectorPrefix = "[data-ogsb] ";
 
+    // Most components add the blocks, so they are only allocated once.
+    private static readonly DeferredHeadRaw DarkHeadRaw = new DeferredHeadRaw(RenderDark);
+    private static readonly DeferredHeadRaw ResponsiveHeadRaw = new DeferredHeadRaw(RenderResponsive);
+
     private int darkCount;
     private int responsiveCount;
     private int outlookImageCount;
     private int outlookBackgroundCount;
+
+    public bool HasScrollTable { get; set; }
+
+    public bool HasStackTable { get; set; }
+
+    public bool HasSocialStack { get; set; }
+
+    public int NavbarStackCount { get; set; }
 
     public List<ModifierRule> DarkRules { get; } = [];
 
@@ -43,7 +55,7 @@ internal sealed record Modifiers : GlobalData
         return modifiers;
     }
 
-    private static Modifiers? Find(GlobalContext context)
+    public static Modifiers? Find(GlobalContext context)
     {
         return context.GlobalData.TryGetValue((typeof(Modifiers), string.Empty), out var existing) ? existing as Modifiers : null;
     }
@@ -115,12 +127,12 @@ internal sealed record Modifiers : GlobalData
 
     public static void EmitDark(GlobalContext context)
     {
-        context.SetGlobalData("dark-mode", new DeferredHeadRaw(RenderDark), true);
+        context.SetGlobalData("dark-mode", DarkHeadRaw, true);
     }
 
     public static void EmitResponsive(GlobalContext context)
     {
-        context.SetGlobalData("responsive-mode", new DeferredHeadRaw(RenderResponsive), true);
+        context.SetGlobalData("responsive-mode", ResponsiveHeadRaw, true);
     }
 
     private string AddDark(ReadOnlySpan<ModifierDeclaration> declarations, bool supportModifierSelector)

@@ -10,6 +10,9 @@ public partial class ImageComponent : BodyComponentBase, IContainerClasses
     private bool hasModifierClasses;
     private string? containerDarkClass;
     private string? borderDarkClass;
+    private string? containerResponsiveClass;
+    private string? tableResponsiveClass;
+    private string? imageResponsiveClass;
 
     private static readonly AllowedParents Parents =
     [
@@ -23,6 +26,9 @@ public partial class ImageComponent : BodyComponentBase, IContainerClasses
 
     [Bind("align", BindType.Align)]
     public string Align = "center";
+
+    [Bind("align--responsive", BindType.Align)]
+    public string? AlignResponsive;
 
     [Bind("alt")]
     public string? Alt;
@@ -78,11 +84,17 @@ public partial class ImageComponent : BodyComponentBase, IContainerClasses
     [Bind("full-width", BindType.Boolean)]
     public string? FullWidth;
 
-    [Bind("font-size", BindType.Pixels)]
+    [Bind("font-size", BindType.PixelsOrRem)]
     public string FontSize = "16px";
+
+    [Bind("font-size--responsive", BindType.PixelsOrRem)]
+    public string? FontSizeResponsive;
 
     [Bind("height", BindType.PixelsOrAuto)]
     public string Height = "auto";
+
+    [Bind("height--responsive", BindType.PixelsOrAuto)]
+    public string? HeightResponsive;
 
     [Bind("href")]
     public string? Href;
@@ -90,23 +102,41 @@ public partial class ImageComponent : BodyComponentBase, IContainerClasses
     [Bind("max-height", BindType.PixelsOrPercent)]
     public string? MaxHeight;
 
+    [Bind("max-height--responsive", BindType.PixelsOrPercent)]
+    public string? MaxHeightResponsive;
+
     [Bind("name")]
     public string? Name;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "10px 25px";
 
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
     [Bind("padding-bottom", BindType.PixelsOrPercent)]
     public string? PaddingBottom;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
 
     [Bind("padding-left", BindType.PixelsOrPercent)]
     public string? PaddingLeft;
 
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
     [Bind("padding-right", BindType.PixelsOrPercent)]
     public string? PaddingRight;
 
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     [Bind("rel")]
     public string? Rel;
@@ -138,6 +168,9 @@ public partial class ImageComponent : BodyComponentBase, IContainerClasses
     [Bind("width", BindType.Pixels)]
     public string? Width;
 
+    [Bind("width--responsive", BindType.PixelsOrPercent)]
+    public string? WidthResponsive;
+
     public override void Measure(GlobalContext context, double parentWidth, int numSiblings, int numNonRawSiblings)
     {
         var width =
@@ -164,7 +197,7 @@ public partial class ImageComponent : BodyComponentBase, IContainerClasses
     {
         RegisterModifierClasses(context);
 
-        return element.Class(CssClass).Class(containerDarkClass);
+        return element.Class(CssClass).Class(containerDarkClass).Class(containerResponsiveClass);
     }
 
     private void RegisterModifierClasses(GlobalContext context)
@@ -187,6 +220,37 @@ public partial class ImageComponent : BodyComponentBase, IContainerClasses
             new ModifierDeclaration("border-left-color", SectionComponent.SideColor(BorderLeftColorDark, BorderColorDark)),
             new ModifierDeclaration("border-right-color", SectionComponent.SideColor(BorderRightColorDark, BorderColorDark))
         ]);
+
+        // Like MJML, the responsive classes are registered after the dark classes.
+        containerResponsiveClass = Modifiers.ResponsivePadding(context, PaddingResponsive, PaddingTopResponsive, PaddingRightResponsive, PaddingBottomResponsive, PaddingLeftResponsive);
+
+        if (AlignResponsive != null)
+        {
+            tableResponsiveClass = Modifiers.Responsive(context, [new ModifierDeclaration("margin", GetAlignMargin(AlignResponsive))]);
+        }
+
+        // The minimum height only follows the maximum height, unless the element defines the height itself.
+        var minHeight = Binder.IsExplicitAttribute("height--responsive") ? null : MaxHeightResponsive;
+
+        imageResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("font-size", FontSizeResponsive),
+            new ModifierDeclaration("height", HeightResponsive),
+            new ModifierDeclaration("max-height", MaxHeightResponsive),
+            new ModifierDeclaration("min-height", minHeight),
+            new ModifierDeclaration("width", WidthResponsive),
+            new ModifierDeclaration("min-width", WidthResponsive)
+        ], [" img"]);
+    }
+
+    private static string GetAlignMargin(string align)
+    {
+        return align switch
+        {
+            "left" => "0 auto 0 0",
+            "right" => "0 0 0 auto",
+            _ => "0 auto"
+        };
     }
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
@@ -207,6 +271,8 @@ public partial class ImageComponent : BodyComponentBase, IContainerClasses
             Modifiers.EmitDark(context);
         }
 
+        Modifiers.EmitResponsive(context);
+
         if (isOutlookDarkImage)
         {
             Modifiers.EmitOutlookDarkMode(context);
@@ -218,6 +284,7 @@ public partial class ImageComponent : BodyComponentBase, IContainerClasses
             .Attr("cellspacing", "0")
             .Attr("role", "none")
             .Class(isFluidWidth ? "mj-full-width-mobile" : null)
+            .Class(tableResponsiveClass)
             .StyleIf("min-width", isFullWidth, "100%")
             .StyleIf("max-width", isFullWidth, "100%")
             .StyleIf("width", isFullWidth, ActualWidth, "px")
@@ -228,6 +295,7 @@ public partial class ImageComponent : BodyComponentBase, IContainerClasses
         // The borders are on the cell, so its width excludes them.
         renderer.StartElement("td")
             .Class(borderDarkClass)
+            .Class(imageResponsiveClass)
             .Style("border", Border)
             .Style("border-left", BorderLeft)
             .Style("border-right", BorderRight)

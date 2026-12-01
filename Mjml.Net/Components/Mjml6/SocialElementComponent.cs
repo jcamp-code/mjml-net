@@ -8,6 +8,10 @@ public partial class SocialElementComponent : BodyComponentBase
     private string? colorDarkClass;
     private string? darkPictureClass;
     private string? outlookBackgroundClass;
+    private string? tdResponsiveClass;
+    private string? iconResponsiveClass;
+    private string? tdTextResponsiveClass;
+    private string? textResponsiveClass;
 
     private static readonly AllowedParents Parents =
     [
@@ -22,6 +26,9 @@ public partial class SocialElementComponent : BodyComponentBase
 
     [Bind("align", BindType.Align)]
     public string? Align;
+
+    [Bind("align--responsive", BindType.Align)]
+    public string? AlignResponsive;
 
     [Bind("alt")]
     public string Alt = string.Empty;
@@ -50,8 +57,11 @@ public partial class SocialElementComponent : BodyComponentBase
     [Bind("font-family")]
     public string FontFamily = "Ubuntu, sans-serif";
 
-    [Bind("font-size", BindType.Pixels)]
+    [Bind("font-size", BindType.PixelsOrRem)]
     public string FontSize = "16px";
+
+    [Bind("font-size--responsive", BindType.PixelsOrRem)]
+    public string? FontSizeResponsive;
 
     [Bind("font-style")]
     public string? FontStyle;
@@ -65,8 +75,14 @@ public partial class SocialElementComponent : BodyComponentBase
     [Bind("icon-height", BindType.PixelsOrPercent)]
     public string? IconHeight;
 
+    [Bind("icon-height--responsive", BindType.PixelsOrPercent)]
+    public string? IconHeightResponsive;
+
     [Bind("icon-padding", BindType.FourPixelsOrPercent)]
     public string? IconPadding;
+
+    [Bind("icon-padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? IconPaddingResponsive;
 
     [Bind("icon-position", BindType.LeftRight)]
     public string IconPosition = "left";
@@ -74,8 +90,14 @@ public partial class SocialElementComponent : BodyComponentBase
     [Bind("icon-size", BindType.PixelsOrPercent)]
     public string? IconSize;
 
-    [Bind("line-height", BindType.PixelsOrPercentOrNone)]
+    [Bind("icon-size--responsive", BindType.PixelsOrPercent)]
+    public string? IconSizeResponsive;
+
+    [Bind("line-height", BindType.PixelsOrPercentOrEmOrRem)]
     public string LineHeight = "150%";
+
+    [Bind("line-height--responsive", BindType.PixelsOrPercentOrEmOrRem)]
+    public string? LineHeightResponsive;
 
     [Bind("name")]
     public string? Name;
@@ -120,10 +142,14 @@ public partial class SocialElementComponent : BodyComponentBase
         backgroundDarkClass = Modifiers.Dark(context, "background-color", BackgroundColorDark);
         colorDarkClass = Modifiers.Dark(context, "color", ColorDark);
 
+        RegisterResponsiveClasses(context);
+
         if (backgroundDarkClass != null || colorDarkClass != null)
         {
             Modifiers.EmitDark(context);
         }
+
+        Modifiers.EmitResponsive(context);
 
         if (SrcDark != null && SupportDarkModeImage == "outlook")
         {
@@ -146,14 +172,16 @@ public partial class SocialElementComponent : BodyComponentBase
             .Class(CssClass);
 
         renderer.StartElement("td") // Style td
-            .Style("padding", GetPadding())
+            .Class(tdResponsiveClass)
+            .Style("padding", GetPadding(GetAttribute("padding")))
             .Style("vertical-align", VerticalAlign);
 
         renderer.StartElement("table")
             .Attr("border", "0")
             .Attr("cellpadding", "0")
             .Attr("cellspacing", "0")
-            .Attr("role", "none");
+            .Attr("role", "none")
+            .Class(iconResponsiveClass);
 
         renderer.StartElement("tr");
 
@@ -285,6 +313,7 @@ public partial class SocialElementComponent : BodyComponentBase
         }
 
         renderer.StartElement("td") // Style tdText
+            .Class(tdTextResponsiveClass)
             .Style("padding-left", GetAttribute("text-spacing"))
             .Style("text-align", Align);
 
@@ -296,6 +325,7 @@ public partial class SocialElementComponent : BodyComponentBase
             : renderer.StartElement("span"); // Style text
 
         textElement.Class(colorDarkClass)
+            .Class(textResponsiveClass)
             .Style("color", Color)
             .Style("font-size", FontSize)
             .Style("font-weight", FontWeight)
@@ -311,11 +341,34 @@ public partial class SocialElementComponent : BodyComponentBase
         renderer.EndElement("td");
     }
 
-    private string? GetPadding()
+    private void RegisterResponsiveClasses(GlobalContext context)
+    {
+        tdResponsiveClass = Modifiers.Responsive(context, [new ModifierDeclaration("padding", GetPadding(GetAttribute("padding--responsive")))]);
+
+        // Without its own height, the icon is as high as it is wide.
+        iconResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("padding", IconPaddingResponsive, [" td"]),
+            new ModifierDeclaration("height", IconHeightResponsive ?? IconSizeResponsive, [string.Empty, " td"]),
+            new ModifierDeclaration("width", IconSizeResponsive, [" img"])
+        ]);
+
+        tdTextResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("padding-left", GetAttribute("text-spacing--responsive")),
+            new ModifierDeclaration("text-align", AlignResponsive)
+        ]);
+
+        textResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("font-size", FontSizeResponsive),
+            new ModifierDeclaration("line-height", LineHeightResponsive)
+        ]);
+    }
+
+    private string? GetPadding(string? padding)
     {
         // The gutter of the social element is not added at the outer edges.
-        var padding = GetAttribute("padding");
-
         if (string.IsNullOrWhiteSpace(padding) || Parent is not Component parent)
         {
             return padding;

@@ -44,7 +44,6 @@ public partial class CarouselImageComponent : BodyComponentBase
     [Bind("support-dark-mode-image", BindType.Outlook)]
     public string? SupportDarkModeImage;
 
-
     [Bind("target", BindType.String)]
     public string? Target;
 
@@ -78,6 +77,8 @@ public partial class CarouselImageComponent : BodyComponentBase
     public string? CarouselBorderRadius { get; set; }
 
     public string? CarouselTbBorderColorDark { get; set; }
+
+    public string? CarouselThumbnailResponsiveClass { get; set; }
 
     public string? CarouselSupportDarkModeImage { get; set; }
 
@@ -259,6 +260,7 @@ public partial class CarouselImageComponent : BodyComponentBase
             .Class($"mj-carousel-{CarouselID}-thumbnail")
             .Class($"mj-carousel-{CarouselID}-thumbnail-{imgIndex}")
             .Classes(CssClass, "thumbnail")
+            .Class(CarouselThumbnailResponsiveClass)
             .Class(borderDarkClass)
             .Style("border", TbBorder)
             .Style("border-radius", TbBorderRadius)

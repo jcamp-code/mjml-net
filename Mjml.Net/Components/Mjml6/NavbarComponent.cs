@@ -8,6 +8,10 @@ public partial class NavbarComponent : BodyComponentBase, IContainerClasses
     private bool hasModifierClasses;
     private string? containerDarkClass;
     private string? icoColorDarkClass;
+    private string? containerResponsiveClass;
+    private string? inlineLinksResponsiveClass;
+
+    private static readonly Style StackStyle = new Style(RenderStackStyle);
 
     private static readonly AllowedParents Parents =
     [
@@ -21,6 +25,9 @@ public partial class NavbarComponent : BodyComponentBase, IContainerClasses
 
     [Bind("align", BindType.Align)]
     public string Align = "center";
+
+    [Bind("align--responsive", BindType.Align)]
+    public string? AlignResponsive;
 
     [Bind("aria-label")]
     public string? AriaLabel;
@@ -88,29 +95,47 @@ public partial class NavbarComponent : BodyComponentBase, IContainerClasses
     [Bind("ico-text-transform", BindType.String)]
     public string IcoTextTransform = "uppercase";
 
+    [Bind("layout--responsive", BindType.Stack)]
+    public string? LayoutResponsive;
+
     [Bind("role")]
     public string? Role;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string? Padding;
 
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
     [Bind("padding-bottom", BindType.PixelsOrPercent)]
     public string? PaddingBottom;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
 
     [Bind("padding-left", BindType.PixelsOrPercent)]
     public string? PaddingLeft;
 
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
     [Bind("padding-right", BindType.PixelsOrPercent)]
     public string? PaddingRight;
 
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     public IHtmlClassRenderer RenderContainerClasses(IHtmlClassRenderer element, GlobalContext context)
     {
         RegisterModifierClasses(context);
 
-        return element.Class(CssClass).Class(containerDarkClass);
+        return element.Class(CssClass).Class(containerDarkClass).Class(containerResponsiveClass);
     }
 
     private void RegisterModifierClasses(GlobalContext context)
@@ -124,27 +149,49 @@ public partial class NavbarComponent : BodyComponentBase, IContainerClasses
 
         containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
         icoColorDarkClass = Modifiers.Dark(context, "color", IcoColorDark);
+
+        // Like MJML, the responsive classes are registered after the dark classes.
+        containerResponsiveClass = Modifiers.ResponsivePadding(context, PaddingResponsive, PaddingTopResponsive, PaddingRightResponsive, PaddingBottomResponsive, PaddingLeftResponsive);
+        inlineLinksResponsiveClass = Modifiers.Responsive(context, [new ModifierDeclaration("text-align", AlignResponsive)]);
     }
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
         RegisterModifierClasses(context);
 
-        if (Hamburger == "hamburger")
+        var hasHamburger = Hamburger == "hamburger";
+
+        if (hasHamburger)
         {
             // MJML 6 only adds the styles when they are needed.
             context.SetGlobalData(ComponentName, new Style(HeadStyle));
+        }
 
+        string? stackClass = null;
+
+        if (LayoutResponsive == "stack")
+        {
+            // One style stacks the links of all stacked navbars.
+            stackClass = $"mj-inline-links-{++Modifiers.Get(context).NavbarStackCount}";
+
+            context.SetGlobalData("mj-navbar-stack", StackStyle);
+        }
+
+        if (hasHamburger)
+        {
             RenderHamburger(renderer, context);
         }
 
         Modifiers.EmitDark(context);
+        Modifiers.EmitResponsive(context);
 
         renderer.StartElement("div")
             .Attr("role", Role)
             .Attr("aria-label", AriaLabel)
             .Attr("aria-roledescription", AriaRoledescription)
             .Class("mj-inline-links")
+            .Class(stackClass)
+            .Class(inlineLinksResponsiveClass)
             .Style("text-align", Align)
             .Style("width", "100%");
 
@@ -247,6 +294,20 @@ public partial class NavbarComponent : BodyComponentBase, IContainerClasses
         }
 
         return GetAttribute(fallbackName) ?? icoValue;
+    }
+
+    private static void RenderStackStyle(IHtmlRenderer renderer, GlobalContext context)
+    {
+        var count = Modifiers.Find(context)?.NavbarStackCount ?? 0;
+
+        renderer.Content($"@media only screen and (max-width:{BindingHelper.MakeLowerEndpoint(context.Breakpoint)}) {{");
+
+        for (var i = 1; i <= count; i++)
+        {
+            renderer.Content(i < count ? $"  .mj-inline-links-{i} .mj-link," : $"  .mj-inline-links-{i} .mj-link {{ display: block !important }}");
+        }
+
+        renderer.Content("}");
     }
 
     private static void HeadStyle(IHtmlRenderer renderer, GlobalContext context)

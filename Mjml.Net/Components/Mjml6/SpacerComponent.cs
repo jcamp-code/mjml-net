@@ -6,6 +6,8 @@ public partial class SpacerComponent : BodyComponentBase, IContainerClasses
 {
     private bool hasModifierClasses;
     private string? containerDarkClass;
+    private string? containerResponsiveClass;
+    private string? divResponsiveClass;
 
     private static readonly AllowedParents Parents =
     [
@@ -41,8 +43,26 @@ public partial class SpacerComponent : BodyComponentBase, IContainerClasses
     [Bind("container-border-radius")]
     public string? ContainerBorderRadius;
 
-    [Bind("height", BindType.Pixels)]
+    [Bind("height", BindType.PixelsOrPercent)]
     public string Height = "20px";
+
+    [Bind("height--responsive", BindType.PixelsOrPercent)]
+    public string? HeightResponsive;
+
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
+
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string? Padding;
@@ -66,7 +86,7 @@ public partial class SpacerComponent : BodyComponentBase, IContainerClasses
     {
         RegisterModifierClasses(context);
 
-        return element.Class(CssClass).Class(containerDarkClass);
+        return element.Class(CssClass).Class(containerDarkClass).Class(containerResponsiveClass);
     }
 
     private void RegisterModifierClasses(GlobalContext context)
@@ -80,7 +100,17 @@ public partial class SpacerComponent : BodyComponentBase, IContainerClasses
 
         containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
 
+        // Like MJML, the responsive classes are registered after the dark classes.
+        containerResponsiveClass = Modifiers.ResponsivePadding(context, PaddingResponsive, PaddingTopResponsive, PaddingRightResponsive, PaddingBottomResponsive, PaddingLeftResponsive);
+
+        divResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("height", HeightResponsive),
+            new ModifierDeclaration("line-height", HeightResponsive)
+        ]);
+
         Modifiers.EmitDark(context);
+        Modifiers.EmitResponsive(context);
     }
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
@@ -89,6 +119,7 @@ public partial class SpacerComponent : BodyComponentBase, IContainerClasses
 
         renderer.StartElement("div")
             .Attr("aria-hidden", AriaHidden == "true" ? "true" : null)
+            .Class(divResponsiveClass)
             .Style("height", Height)
             .Style("line-height", Height);
 

@@ -8,6 +8,11 @@ public partial class CarouselComponent : BodyComponentBase, IContainerClasses
 {
     private bool hasModifierClasses;
     private string? containerDarkClass;
+    private string? containerResponsiveClass;
+    private string? contentResponsiveClass;
+    private string? iconsCellResponsiveClass;
+    private string? iconImageResponsiveClass;
+    private string? thumbnailResponsiveClass;
 
     private static readonly AllowedParents Parents =
     [
@@ -21,6 +26,9 @@ public partial class CarouselComponent : BodyComponentBase, IContainerClasses
 
     [Bind("align", BindType.Align)]
     public string Align = "center";
+
+    [Bind("align--responsive", BindType.Align)]
+    public string? AlignResponsive;
 
     [Bind("aria-label")]
     public string? AriaLabel;
@@ -43,6 +51,9 @@ public partial class CarouselComponent : BodyComponentBase, IContainerClasses
     [Bind("icon-width", BindType.PixelsOrPercent)]
     public string IconWidth = "44px";
 
+    [Bind("icon-width--responsive", BindType.PixelsOrPercent)]
+    public string? IconWidthResponsive;
+
     [Bind("left-icon", BindType.String)]
     public string LeftIcon = "https://i.imgur.com/xTh3hln.png";
 
@@ -52,17 +63,32 @@ public partial class CarouselComponent : BodyComponentBase, IContainerClasses
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string? Padding;
 
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
     [Bind("padding-bottom", BindType.PixelsOrPercent)]
     public string? PaddingBottom;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
 
     [Bind("padding-left", BindType.PixelsOrPercent)]
     public string? PaddingLeft;
 
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
     [Bind("padding-right", BindType.PixelsOrPercent)]
     public string? PaddingRight;
 
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     [Bind("right-icon", BindType.String)]
     public string RightIcon = "https://i.imgur.com/os7o9kz.png";
@@ -100,6 +126,9 @@ public partial class CarouselComponent : BodyComponentBase, IContainerClasses
     [Bind("tb-width", BindType.PixelsOrPercent)]
     public string? TbWidth;
 
+    [Bind("tb-width--responsive", BindType.PixelsOrPercent)]
+    public string? TbWidthResponsive;
+
     [Bind("thumbnails", BindType.String)]
     public string Thumbnails = "visible";
 
@@ -113,7 +142,7 @@ public partial class CarouselComponent : BodyComponentBase, IContainerClasses
     {
         RegisterModifierClasses(context);
 
-        return element.Class(CssClass).Class(containerDarkClass);
+        return element.Class(CssClass).Class(containerDarkClass).Class(containerResponsiveClass);
     }
 
     private void RegisterModifierClasses(GlobalContext context)
@@ -147,11 +176,24 @@ public partial class CarouselComponent : BodyComponentBase, IContainerClasses
 
             Modifiers.DarkSelector(context, $".mj-carousel-{id}-thumbnail:hover", "border-color", TbHoverBorderColorDark);
         }
+
+        // Like MJML, the responsive classes are registered after the dark classes.
+        containerResponsiveClass = Modifiers.ResponsivePadding(context, PaddingResponsive, PaddingTopResponsive, PaddingRightResponsive, PaddingBottomResponsive, PaddingLeftResponsive);
+        contentResponsiveClass = Modifiers.Responsive(context, [new ModifierDeclaration("text-align", AlignResponsive)]);
+        iconsCellResponsiveClass = Modifiers.Responsive(context, [new ModifierDeclaration("width", IconWidthResponsive)]);
+        iconImageResponsiveClass = Modifiers.Responsive(context, [new ModifierDeclaration("width", IconWidthResponsive)]);
+        thumbnailResponsiveClass = Modifiers.Responsive(context, [new ModifierDeclaration("width", TbWidthResponsive)]);
     }
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
         RegisterModifierClasses(context);
+
+        // With images, MJML adds the responsive styles before the dark styles.
+        if (CarouselImages.Count > 0)
+        {
+            Modifiers.EmitResponsive(context);
+        }
 
         if (containerDarkClass != null || (CarouselImages.Count > 0 && (TbSelectedBorderColorDark != null || TbHoverBorderColorDark != null)))
         {
@@ -177,6 +219,7 @@ public partial class CarouselComponent : BodyComponentBase, IContainerClasses
             renderer.StartElement("div") // Style carousel.div
                 .Class("mj-carousel-content")
                 .Class($"mj-carousel-{CarouselID}-content")
+                .Class(contentResponsiveClass)
                 .Style("display", "table")
                 .Style("width", "100%")
                 .Style("table-layout", "fixed")
@@ -225,6 +268,7 @@ public partial class CarouselComponent : BodyComponentBase, IContainerClasses
             carouselImage.TbBorderRadius = TbBorderRadius;
             carouselImage.TbWidth = thumbnailsWidth;
             carouselImage.CarouselTbBorderColorDark = TbBorderColorDark;
+            carouselImage.CarouselThumbnailResponsiveClass = thumbnailResponsiveClass;
             carouselImage.CarouselSupportDarkModeImage = SupportDarkModeImage;
             carouselImage.RenderThumbnail(renderer, context, Thumbnails);
         }
@@ -262,6 +306,7 @@ public partial class CarouselComponent : BodyComponentBase, IContainerClasses
 
         renderer.StartElement("td") // Style controls.td
             .Class($"mj-carousel-{CarouselID}-icons-cell")
+            .Class(iconsCellResponsiveClass)
             .Style("font-size", "0px")
             .Style("display", "none")
             .Style("padding", "0px");
@@ -289,6 +334,7 @@ public partial class CarouselComponent : BodyComponentBase, IContainerClasses
                 .Attr("src", icon)
                 .Attr("alt", direction)
                 .Attr("width", $"{iconWidth}")
+                .Class(iconImageResponsiveClass)
                 .Style("display", "block")
                 .Style("width", IconWidth);
 

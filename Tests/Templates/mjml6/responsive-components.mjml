@@ -1,0 +1,39 @@
+<mjml support-dark-mode="true">
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-navbar hamburger="hamburger" layout--responsive="stack" align--responsive="left" padding--responsive="4px" container-background-color--dark="#111111">
+          <mj-navbar-link href="/a" font-size--responsive="12px" line-height--responsive="1.2em" padding--responsive="2px 4px" color--dark="#ffffff">A</mj-navbar-link>
+          <mj-navbar-link href="/b" padding-left--responsive="6px">B</mj-navbar-link>
+        </mj-navbar>
+        <mj-navbar>
+          <mj-navbar-link href="/c">C</mj-navbar-link>
+        </mj-navbar>
+        <mj-navbar layout--responsive="stack">
+          <mj-navbar-link href="/d">D</mj-navbar-link>
+          <mj-navbar-link href="/e">E</mj-navbar-link>
+        </mj-navbar>
+        <mj-carousel align--responsive="left" icon-width--responsive="30px" tb-width--responsive="50px" padding--responsive="0px" tb-border-color--dark="#333333">
+          <mj-carousel-image src="https://example.com/1.png" />
+          <mj-carousel-image src="https://example.com/2.png" />
+        </mj-carousel>
+        <mj-accordion padding--responsive="2px" icon-width--responsive="20px">
+          <mj-accordion-element icon-height--responsive="18px">
+            <mj-accordion-title font-size--responsive="14px" padding--responsive="8px" color--dark="#eeeeee">Title</mj-accordion-title>
+            <mj-accordion-text font-size--responsive="12px" line-height--responsive="16px" padding-left--responsive="4px">Text</mj-accordion-text>
+          </mj-accordion-element>
+          <mj-accordion-element>
+            <mj-accordion-text>Only text</mj-accordion-text>
+          </mj-accordion-element>
+        </mj-accordion>
+        <mj-table layout--responsive="stack" font-size--responsive="12px" line-height--responsive="14px" width--responsive="90%" align--responsive="center">
+          <tr><th>Name</th><th>Value</th></tr>
+          <tr><td>One</td><td>1</td></tr>
+        </mj-table>
+        <mj-table layout--responsive="scroll">
+          <tr><td>Wide</td><td>Table</td></tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

@@ -34,8 +34,11 @@ public partial class AccordionTextComponent : BodyComponentBase
     [Bind("font-family", BindType.String)]
     public string? FontFamily;
 
-    [Bind("font-size", BindType.Pixels)]
+    [Bind("font-size", BindType.PixelsOrRem)]
     public string FontSize = "16px";
+
+    [Bind("font-size--responsive", BindType.PixelsOrRem)]
+    public string? FontSizeResponsive;
 
     [Bind("font-weight", BindType.String)]
     public string? FontWeight;
@@ -43,23 +46,41 @@ public partial class AccordionTextComponent : BodyComponentBase
     [Bind("letter-spacing", BindType.PixelsOrEm)]
     public string? LetterSpacing;
 
-    [Bind("line-height", BindType.PixelsOrPercentOrNone)]
+    [Bind("line-height", BindType.PixelsOrPercentOrEmOrRem)]
     public string LineHeight = "150%";
+
+    [Bind("line-height--responsive", BindType.PixelsOrPercentOrEmOrRem)]
+    public string? LineHeightResponsive;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "16px";
 
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
     [Bind("padding-bottom", BindType.PixelsOrPercent)]
     public string? PaddingBottom;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
 
     [Bind("padding-left", BindType.PixelsOrPercent)]
     public string? PaddingLeft;
 
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
     [Bind("padding-right", BindType.PixelsOrPercent)]
     public string? PaddingRight;
 
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     [Bind("role", BindType.String)]
     public string Role = "region";
@@ -75,7 +96,19 @@ public partial class AccordionTextComponent : BodyComponentBase
         // The border is inherited from the element and rendered on the table.
         var borderDarkClass = Modifiers.Dark(context, "border-bottom-color", GetAttribute("border-color--dark"));
 
+        var contentResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("font-size", FontSizeResponsive),
+            new ModifierDeclaration("line-height", LineHeightResponsive),
+            new ModifierDeclaration("padding", PaddingResponsive),
+            new ModifierDeclaration("padding-top", PaddingTopResponsive),
+            new ModifierDeclaration("padding-right", PaddingRightResponsive),
+            new ModifierDeclaration("padding-bottom", PaddingBottomResponsive),
+            new ModifierDeclaration("padding-left", PaddingLeftResponsive)
+        ]);
+
         Modifiers.EmitDark(context);
+        Modifiers.EmitResponsive(context);
 
         renderer.StartElement("div")
             .Class("mj-accordion-content");
@@ -93,6 +126,7 @@ public partial class AccordionTextComponent : BodyComponentBase
         renderer.StartElement("td") // Style td
             .Class(CssClass)
             .Class(contentDarkClass)
+            .Class(contentResponsiveClass)
             .Style("background", BackgroundColor)
             .Style("font-family", AccordionElementComponent.ResolveFontFamily(this, FontFamily))
             .Style("font-size", FontSize)

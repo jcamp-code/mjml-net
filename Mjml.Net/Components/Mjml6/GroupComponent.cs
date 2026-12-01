@@ -34,8 +34,14 @@ public partial class GroupComponent : BodyComponentBase
     [Bind("role")]
     public string? Role;
 
+    [Bind("direction--responsive", BindType.Direction)]
+    public string? DirectionResponsive;
+
     [Bind("vertical-align", BindType.VerticalAlign)]
     public string? VerticalAlign;
+
+    [Bind("width--responsive", BindType.PixelsOrPercent)]
+    public string? WidthResponsive;
 
     [Bind("width", BindType.PixelsOrPercent)]
     public string? Width;
@@ -79,10 +85,18 @@ public partial class GroupComponent : BodyComponentBase
     {
         var darkClass = Modifiers.Dark(context, "background-color", BackgroundColorDark);
 
+        var responsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("direction", DirectionResponsive),
+            new ModifierDeclaration("width", WidthResponsive)
+        ]);
+
         if (darkClass != null)
         {
             Modifiers.EmitDark(context);
         }
+
+        Modifiers.EmitResponsive(context);
 
         renderer.StartElement("div") // Style div
             .Attr("role", Role)
@@ -91,6 +105,7 @@ public partial class GroupComponent : BodyComponentBase
             .Class(GetColumnClass(context))
             .Class(CssClass)
             .Class(darkClass)
+            .Class(responsiveClass)
             .Style("font-size", "0")
             .Style("line-height", "0")
             .Style("display", "inline-block")

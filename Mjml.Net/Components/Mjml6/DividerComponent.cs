@@ -7,6 +7,9 @@ public partial class DividerComponent : BodyComponentBase, IContainerClasses
 {
     private bool hasModifierClasses;
     private string? containerDarkClass;
+    private string? containerResponsiveClass;
+    private string? tableResponsiveClass;
+    private string? hrResponsiveClass;
     private string? borderDarkClass;
 
     private static readonly AllowedParents Parents =
@@ -21,6 +24,9 @@ public partial class DividerComponent : BodyComponentBase, IContainerClasses
 
     [Bind("align", BindType.Align)]
     public string Align = "center";
+
+    [Bind("align--responsive", BindType.Align)]
+    public string? AlignResponsive;
 
     [Bind("aria-hidden")]
     public string? AriaHidden;
@@ -46,6 +52,21 @@ public partial class DividerComponent : BodyComponentBase, IContainerClasses
     [Bind("container-border-radius")]
     public string? ContainerBorderRadius;
 
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
+
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
+
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "10px 25px";
 
@@ -61,6 +82,9 @@ public partial class DividerComponent : BodyComponentBase, IContainerClasses
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
 
+    [Bind("width--responsive", BindType.PixelsOrPercent)]
+    public string? WidthResponsive;
+
     [Bind("width", BindType.PixelsOrPercent)]
     public string Width = "100%";
 
@@ -68,7 +92,7 @@ public partial class DividerComponent : BodyComponentBase, IContainerClasses
     {
         RegisterModifierClasses(context);
 
-        return element.Class(CssClass).Class(containerDarkClass);
+        return element.Class(CssClass).Class(containerDarkClass).Class(containerResponsiveClass);
     }
 
     private void RegisterModifierClasses(GlobalContext context)
@@ -83,7 +107,29 @@ public partial class DividerComponent : BodyComponentBase, IContainerClasses
         containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
         borderDarkClass = Modifiers.Dark(context, "border-top-color", BorderColorDark);
 
+        // Like MJML, the responsive classes are registered after the dark classes.
+        containerResponsiveClass = Modifiers.ResponsivePadding(context, PaddingResponsive, PaddingTopResponsive, PaddingRightResponsive, PaddingBottomResponsive, PaddingLeftResponsive);
+
+        if (AlignResponsive != null || WidthResponsive != null)
+        {
+            var margin = AlignResponsive != null ? GetMargin(AlignResponsive) : null;
+
+            tableResponsiveClass = Modifiers.Responsive(context,
+            [
+                new ModifierDeclaration("width", WidthResponsive),
+                new ModifierDeclaration("margin", margin),
+                new ModifierDeclaration("float", AlignResponsive != null ? "none" : null)
+            ]);
+
+            hrResponsiveClass = Modifiers.Responsive(context,
+            [
+                new ModifierDeclaration("max-width", WidthResponsive),
+                new ModifierDeclaration("margin", margin)
+            ]);
+        }
+
         Modifiers.EmitDark(context);
+        Modifiers.EmitResponsive(context);
     }
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
@@ -100,6 +146,7 @@ public partial class DividerComponent : BodyComponentBase, IContainerClasses
             renderer.StartElement("hr", true)
                 .Attr("aria-hidden", AriaHidden == "true" ? "true" : null)
                 .Class(borderDarkClass)
+                .Class(hrResponsiveClass)
                 .Style("border", "0")
                 .Style("border-top", borderSetting)
                 .Style("background", "0")
@@ -119,6 +166,7 @@ public partial class DividerComponent : BodyComponentBase, IContainerClasses
             .Attr("role", "none")
             .Attr("width", Width.EndsWith("px", StringComparison.Ordinal) ? Width[..^2] : Width)
             .Class(borderDarkClass)
+            .Class(tableResponsiveClass)
             .Style("border-top", borderSetting)
             .Style("margin", margin)
             .Style("width", Width)

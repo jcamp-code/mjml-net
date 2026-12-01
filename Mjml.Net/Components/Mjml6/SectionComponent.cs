@@ -5,6 +5,9 @@ namespace Mjml.Net.Components.Mjml6;
 
 public partial class SectionComponent : BodyComponentBase
 {
+    private const string TablePlaceholder = "\u0001table\u0001";
+    private const string CellPlaceholder = "\u0001cell\u0001";
+
     private static readonly AllowedParents Parents =
     [
         "mj-body",
@@ -12,6 +15,7 @@ public partial class SectionComponent : BodyComponentBase
     ];
 
     private DarkClasses darkClasses;
+    private ResponsiveClasses? responsiveClasses;
 
     public override AllowedParents? AllowedParents => Parents;
 
@@ -32,17 +36,32 @@ public partial class SectionComponent : BodyComponentBase
     [Bind("background-position")]
     public string BackgroundPosition = "top center";
 
+    [Bind("background-position--responsive", BindType.String)]
+    public string? BackgroundPositionResponsive;
+
     [Bind("background-position-x")]
     public string? BackgroundPositionX;
+
+    [Bind("background-position-x--responsive", BindType.String)]
+    public string? BackgroundPositionXResponsive;
 
     [Bind("background-position-y")]
     public string? BackgroundPositionY;
 
+    [Bind("background-position-y--responsive", BindType.String)]
+    public string? BackgroundPositionYResponsive;
+
     [Bind("background-repeat")]
     public string? BackgroundRepeat;
 
+    [Bind("background-repeat--responsive", BindType.String)]
+    public string? BackgroundRepeatResponsive;
+
     [Bind("background-size")]
     public string BackgroundSize = "auto";
+
+    [Bind("background-size--responsive", BindType.String)]
+    public string? BackgroundSizeResponsive;
 
     [Bind("background-url")]
     public string? BackgroundUrl;
@@ -86,6 +105,9 @@ public partial class SectionComponent : BodyComponentBase
     [Bind("column-align", BindType.Align)]
     public string? ColumnAlign;
 
+    [Bind("column-align--responsive", BindType.Align)]
+    public string? ColumnAlignResponsive;
+
     [Bind("direction", BindType.Direction)]
     public string? Direction;
 
@@ -94,6 +116,24 @@ public partial class SectionComponent : BodyComponentBase
 
     [Bind("gutter", BindType.PixelsOrPercent)]
     public string? Gutter;
+
+    [Bind("gutter--responsive", BindType.PixelsOrPercent)]
+    public string? GutterResponsive;
+
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
+
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "20px 0";
@@ -113,7 +153,7 @@ public partial class SectionComponent : BodyComponentBase
     [Bind("role")]
     public string? Role;
 
-    [Bind("text-align", BindType.TextAlign)]
+    [Bind("text-align", BindType.Align)]
     public string TextAlign = "center";
 
     public override void Measure(GlobalContext context, double parentWidth, int numSiblings, int numNonRawSiblings)
@@ -149,6 +189,8 @@ public partial class SectionComponent : BodyComponentBase
             Modifiers.EmitDark(context);
         }
 
+        Modifiers.EmitResponsive(context);
+
         if (IsFullWidth())
         {
             RenderFullWidth(renderer, context);
@@ -180,6 +222,59 @@ public partial class SectionComponent : BodyComponentBase
         return new DarkClasses(background, backgroundImage, border);
     }
 
+    private ResponsiveClasses GetResponsiveClasses(GlobalContext context)
+    {
+        if (responsiveClasses is { } existing)
+        {
+            return existing;
+        }
+
+        var div = IsFirstSection() ? null : Modifiers.Responsive(context, [new ModifierDeclaration("margin-top", (Parent as WrapperComponent)?.GapResponsive)]);
+
+        var table = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("background-position", GetResponsiveBackgroundPosition()),
+            new ModifierDeclaration("background-repeat", BackgroundRepeatResponsive),
+            new ModifierDeclaration("background-size", BackgroundSizeResponsive)
+        ]);
+
+        var cell = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("padding", PaddingResponsive),
+            new ModifierDeclaration("padding-top", PaddingTopResponsive),
+            new ModifierDeclaration("padding-right", PaddingRightResponsive),
+            new ModifierDeclaration("padding-bottom", PaddingBottomResponsive),
+            new ModifierDeclaration("padding-left", PaddingLeftResponsive),
+            new ModifierDeclaration("text-align", ColumnAlignResponsive)
+        ]);
+
+        responsiveClasses = new ResponsiveClasses(div, table, cell);
+
+        return responsiveClasses.Value;
+    }
+
+    private bool HasResponsiveTable()
+    {
+        return GetResponsiveBackgroundPosition() != null || BackgroundRepeatResponsive != null || BackgroundSizeResponsive != null;
+    }
+
+    private bool HasResponsiveCell()
+    {
+        return PaddingResponsive != null || PaddingTopResponsive != null || PaddingRightResponsive != null || PaddingBottomResponsive != null || PaddingLeftResponsive != null || ColumnAlignResponsive != null;
+    }
+
+    private string? GetResponsiveBackgroundPosition()
+    {
+        if (BackgroundPositionResponsive == null && BackgroundPositionXResponsive == null && BackgroundPositionYResponsive == null)
+        {
+            return null;
+        }
+
+        var (x, y) = ParseBackgroundPosition(BackgroundPositionResponsive ?? "top center");
+
+        return $"{BackgroundPositionXResponsive ?? x} {BackgroundPositionYResponsive ?? y}";
+    }
+
     internal static string? SideColor(string? side, string? all)
     {
         return side == null || (all != null && side == all) ? null : side;
@@ -207,6 +302,8 @@ public partial class SectionComponent : BodyComponentBase
 
     private void RenderFullWidth(IHtmlRenderer renderer, GlobalContext context)
     {
+        var responsive = GetResponsiveClasses(context);
+
         var tableElement = renderer.StartElement("table")
             .Attr("align", "center")
             .Attr("background", BackgroundUrl)
@@ -216,7 +313,8 @@ public partial class SectionComponent : BodyComponentBase
             .Attr("role", "none")
             .Class(CssClass)
             .Class(darkClasses.Background)
-            .Class(darkClasses.BackgroundImage);
+            .Class(darkClasses.BackgroundImage)
+            .Class(responsive.Table);
 
         RenderBackgroundStyles(tableElement)
             .Style("width", "100%");
@@ -321,8 +419,18 @@ public partial class SectionComponent : BodyComponentBase
         var hasBackground = HasBackground();
         var hasBorderRadius = !string.IsNullOrEmpty(BorderRadius);
 
+        // Like MJML, the first section registers its responsive classes after its children, so they get placeholders.
+        var deferResponsive = !fullWidth && responsiveClasses == null && IsFirstSection();
+
+        var responsive = deferResponsive
+            ? new ResponsiveClasses(null, HasResponsiveTable() ? TablePlaceholder : null, HasResponsiveCell() ? CellPlaceholder : null)
+            : GetResponsiveClasses(context);
+
+        var start = renderer.StringBuilder.Length;
+
         renderer.StartElement("div")
             .Class(fullWidth ? null : CssClass)
+            .Class(responsive.Div)
             .Style("margin", "0px auto")
             .Style("max-width", $"{ActualWidth}px")
             .Style("border-radius", BorderRadius)
@@ -342,7 +450,8 @@ public partial class SectionComponent : BodyComponentBase
             .Attr("aria-roledescription", AriaRoledescription)
             .Class(fullWidth ? null : darkClasses.Background)
             .Class(fullWidth ? null : darkClasses.BackgroundImage)
-            .Class(hasBackground && context.SupportOutlookClassic && HasLeftAlignedButtons() ? "vml" : null);
+            .Class(hasBackground && context.SupportOutlookClassic && HasLeftAlignedButtons() ? "vml" : null)
+            .Class(responsive.Table);
 
         if (!fullWidth)
         {
@@ -356,6 +465,7 @@ public partial class SectionComponent : BodyComponentBase
         renderer.StartElement("tr");
         renderer.StartElement("td")
             .Class(darkClasses.Border)
+            .Class(responsive.Cell)
             .Style("border", Border)
             .Style("border-bottom", BorderBottom)
             .Style("border-left", BorderLeft)
@@ -389,6 +499,22 @@ public partial class SectionComponent : BodyComponentBase
             renderer.EndElement("table");
         }
         renderer.EndConditional("<![endif]-->");
+
+        if (deferResponsive)
+        {
+            var registered = GetResponsiveClasses(context);
+            var sb = renderer.StringBuilder;
+
+            if (responsive.Table != null)
+            {
+                sb.Replace(TablePlaceholder, registered.Table, start, sb.Length - start);
+            }
+
+            if (responsive.Cell != null)
+            {
+                sb.Replace(CellPlaceholder, registered.Cell, start, sb.Length - start);
+            }
+        }
 
         renderer.EndElement("td");
         renderer.EndElement("tr");
@@ -604,22 +730,22 @@ public partial class SectionComponent : BodyComponentBase
 
     private (string X, string Y) ParseBackgroundPosition()
     {
-        var positions = BackgroundPosition.Split(' ');
+        return ParseBackgroundPosition(BackgroundPosition);
+    }
 
-        static bool IsTopOrBottom(ref string axis)
+    private static (string X, string Y) ParseBackgroundPosition(string position)
+    {
+        var positions = position.Split(' ');
+
+        static bool IsTopOrBottom(string axis)
         {
-            if (axis.Equals("top", StringComparison.OrdinalIgnoreCase) || axis.Equals("bottom", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            return false;
+            return axis is "top" or "bottom";
         }
 
         switch (positions.Length)
         {
             case 1:
-                if (IsTopOrBottom(ref positions[0]))
+                if (IsTopOrBottom(positions[0]))
                 {
                     return ("center", positions[0]);
                 }
@@ -627,7 +753,7 @@ public partial class SectionComponent : BodyComponentBase
                 return (positions[0], "center");
 
             case 2:
-                if (IsTopOrBottom(ref positions[0]) || (positions[0].Equals("center", StringComparison.OrdinalIgnoreCase) && IsTopOrBottom(ref positions[1])))
+                if (IsTopOrBottom(positions[0]) || (positions[0] == "center" && positions[1] is "left" or "right"))
                 {
                     return (positions[1], positions[0]);
                 }
@@ -733,4 +859,6 @@ public partial class SectionComponent : BodyComponentBase
     }
 
     private readonly record struct DarkClasses(string? Background, string? BackgroundImage, string? Border);
+
+    private readonly record struct ResponsiveClasses(string? Div, string? Table, string? Cell);
 }

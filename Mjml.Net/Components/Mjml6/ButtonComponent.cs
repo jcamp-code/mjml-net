@@ -9,6 +9,10 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
 {
     private bool hasModifierClasses;
     private string? containerDarkClass;
+    private string? containerResponsiveClass;
+    private string? tableResponsiveClass;
+    private string? cellResponsiveClass;
+    private string? contentResponsiveClass;
     private string? buttonDarkClass;
     private string? contentDarkClass;
 
@@ -26,6 +30,9 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
 
     [Bind("align")]
     public string Align = "center";
+
+    [Bind("align--responsive", BindType.Align)]
+    public string? AlignResponsive;
 
     [Bind("background-color", BindType.Color)]
     public string BackgroundColor = "#414141";
@@ -84,8 +91,11 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
     [Bind("font-family")]
     public string FontFamily = "Ubuntu, sans-serif";
 
-    [Bind("font-size", BindType.Pixels)]
+    [Bind("font-size", BindType.PixelsOrRem)]
     public string FontSize = "16px";
+
+    [Bind("font-size--responsive", BindType.PixelsOrRem)]
+    public string? FontSizeResponsive;
 
     [Bind("font-style")]
     public string? FontStyle;
@@ -96,11 +106,17 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
     [Bind("height", BindType.PixelsOrPercent)]
     public string? Height;
 
+    [Bind("height--responsive", BindType.PixelsOrPercent)]
+    public string? HeightResponsive;
+
     [Bind("href")]
     public string? Href;
 
     [Bind("inner-padding", BindType.FourPixelsOrPercent)]
     public string InnerPadding = "10px 25px";
+
+    [Bind("inner-padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? InnerPaddingResponsive;
 
     [Bind("inner-padding-bottom", BindType.PixelsOrPercent)]
     public string? InnerPaddingBottom;
@@ -117,14 +133,32 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
     [Bind("letter-spacing", BindType.PixelsOrEm)]
     public string? LetterSpacing;
 
-    [Bind("line-height", BindType.PixelsOrPercentOrNone)]
+    [Bind("line-height", BindType.PixelsOrPercentOrEmOrRem)]
     public string LineHeight = "150%";
+
+    [Bind("line-height--responsive", BindType.PixelsOrPercentOrEmOrRem)]
+    public string? LineHeightResponsive;
 
     [Bind("multiline", BindType.Boolean)]
     public string Multiline = "false";
 
     [Bind("name")]
     public string? Name;
+
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
+
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "10px 25px";
@@ -147,7 +181,7 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
     [Bind("target")]
     public string? Target;
 
-    [Bind("text-align", BindType.TextAlign)]
+    [Bind("text-align", BindType.Align)]
     public string? TextAlign;
 
     [Bind("text-decoration")]
@@ -162,6 +196,9 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
     [Bind("vertical-align", BindType.VerticalAlign)]
     public string VerticalAlign = "middle";
 
+    [Bind("width--responsive", BindType.PixelsOrPercent)]
+    public string? WidthResponsive;
+
     [Bind("width", BindType.PixelsOrPercent)]
     public string? Width;
 
@@ -169,7 +206,7 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
     {
         RegisterModifierClasses(context);
 
-        return element.Class(CssClass).Class(containerDarkClass);
+        return element.Class(CssClass).Class(containerDarkClass).Class(containerResponsiveClass);
     }
 
     private void RegisterModifierClasses(GlobalContext context)
@@ -200,7 +237,47 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
             new ModifierDeclaration("color", ColorDark)
         ]);
 
+        // Like MJML, the responsive classes are registered after the dark classes.
+        containerResponsiveClass = Modifiers.ResponsivePadding(context, PaddingResponsive, PaddingTopResponsive, PaddingRightResponsive, PaddingBottomResponsive, PaddingLeftResponsive);
+
+        tableResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("margin", AlignResponsive switch { null => null, "left" => "0 auto 0 0", "right" => "0 0 0 auto", _ => "0 auto" }),
+            new ModifierDeclaration("width", WidthResponsive)
+        ]);
+
+        cellResponsiveClass = Modifiers.Responsive(context, [new ModifierDeclaration("height", HeightResponsive)]);
+
+        var width = CalculateButtonWidth(WidthResponsive, GetHorizontalPadding(InnerPaddingResponsive ?? InnerPadding));
+
+        contentResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("font-size", FontSizeResponsive),
+            new ModifierDeclaration("line-height", LineHeightResponsive),
+            new ModifierDeclaration("width", double.IsNaN(width) ? null : $"{width.ToInvariantString()}px"),
+            new ModifierDeclaration("padding", InnerPaddingResponsive != null ? GetContentPadding(InnerPaddingResponsive) : null)
+        ]);
+
         Modifiers.EmitDark(context);
+        Modifiers.EmitResponsive(context);
+    }
+
+    private static double GetHorizontalPadding(string padding)
+    {
+        // Like parseInt in JavaScript, the units are ignored.
+        var values = padding.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        static double Value(string value)
+        {
+            return Math.Truncate(UnitParser.Parse(value).Value);
+        }
+
+        return values.Length switch
+        {
+            1 => Value(values[0]) * 2,
+            2 or 3 => Value(values[1]) * 2,
+            _ => Value(values[1]) + Value(values[3])
+        };
     }
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
@@ -212,6 +289,7 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
             .Attr("cellpadding", "0")
             .Attr("cellspacing", "0")
             .Attr("role", "none")
+            .Class(tableResponsiveClass)
             .Style("border-collapse", "separate")
             .Style("width", Width)
             .Style("line-height", "100%");
@@ -223,6 +301,7 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
             .Attr("role", "none")
             .Attr("valign", VerticalAlign)
             .Class(buttonDarkClass)
+            .Class(cellResponsiveClass)
             .Style("border", Border)
             .Style("border-bottom", BorderBottom)
             .Style("border-left", BorderLeft)
@@ -260,6 +339,7 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
             .Attr("title", Title)
             .Attr("target", !string.IsNullOrEmpty(Href) ? Target : null)
             .Class(contentDarkClass)
+            .Class(contentResponsiveClass)
             .Style("display", IsMultiline() ? "inline-block" : "block")
             .StyleIfNumber("width", CalculateButtonWidth(), "px")
             .Style("background", BackgroundColor)
@@ -286,11 +366,16 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
 
     private string GetContentPadding()
     {
+        return GetContentPadding(InnerPadding);
+    }
+
+    private static string GetContentPadding(string innerPadding)
+    {
         // The content has a border of 1px in the background color, which is subtracted from the inner padding.
         var sb = DefaultPools.StringBuilders.Get();
         try
         {
-            var remaining = InnerPadding.AsSpan().Trim();
+            var remaining = innerPadding.AsSpan().Trim();
 
             while (!remaining.IsEmpty)
             {
@@ -330,7 +415,12 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
 
     private double CalculateButtonWidth()
     {
-        var widthParsed = UnitParser.Parse(Width, Unit.Pixels);
+        return CalculateButtonWidth(Width, null);
+    }
+
+    private double CalculateButtonWidth(string? width, double? innerPaddings)
+    {
+        var widthParsed = UnitParser.Parse(width, Unit.Pixels);
 
         if (widthParsed.Value <= 0 || widthParsed.Unit != Unit.Pixels)
         {
@@ -341,7 +431,7 @@ public partial class ButtonComponent : BodyComponentBase, IContainerClasses
             UnitParser.Parse(BorderLeft).Value +
             UnitParser.Parse(BorderRight).Value;
 
-        var innerPadding =
+        var innerPadding = innerPaddings ??
             UnitParser.Parse(InnerPaddingLeft).Value +
             UnitParser.Parse(InnerPaddingRight).Value;
 

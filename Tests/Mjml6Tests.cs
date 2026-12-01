@@ -5,24 +5,13 @@ namespace Tests;
 
 public class Mjml6Tests
 {
-    // The sources that need features that are not implemented yet.
-    private static readonly HashSet<string> PendingSources =
-    [
-        "hero-fluid",
-    ];
-
     public static IEnumerable<object[]> Sources()
     {
         // The expected outputs are rendered by the CLI of MJML 6.0.0-alpha.1 in Tests/node6, e.g.:
         // node node6/node_modules/mjml/bin/mjml Mjml6/button.mjml -o Mjml6/button.html
         foreach (var file in Directory.GetFiles("Mjml6", "*.mjml", SearchOption.TopDirectoryOnly))
         {
-            var name = Path.GetFileNameWithoutExtension(file);
-
-            if (!PendingSources.Contains(name))
-            {
-                yield return new object[] { name };
-            }
+            yield return new object[] { Path.GetFileNameWithoutExtension(file) };
         }
     }
 

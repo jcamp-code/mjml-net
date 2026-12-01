@@ -219,12 +219,12 @@ internal static partial class ListNormalizer
 
         if (doubleQuoted.Success)
         {
-            return doubleQuoted.Groups[1].Value;
+            return doubleQuoted.Groups["value"].Value;
         }
 
         var singleQuoted = SingleQuotedStyle().Match(attributes);
 
-        return singleQuoted.Success ? singleQuoted.Groups[1].Value : string.Empty;
+        return singleQuoted.Success ? singleQuoted.Groups["value"].Value : string.Empty;
     }
 
     private static string TrimStyle(string style)
@@ -257,10 +257,10 @@ internal static partial class ListNormalizer
     [GeneratedRegex(@"\G<(\/?)([a-zA-Z][a-zA-Z0-9]*)")]
     private static partial Regex TagStart();
 
-    [GeneratedRegex("style\\s*=\\s*\"([^\"]*)\"", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("style\\s*=\\s*\"(?<value>[^\"]*)\"", RegexOptions.IgnoreCase)]
     private static partial Regex DoubleQuotedStyle();
 
-    [GeneratedRegex("style\\s*=\\s*'([^']*)'", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("style\\s*=\\s*'(?<value>[^']*)'", RegexOptions.IgnoreCase)]
     private static partial Regex SingleQuotedStyle();
 
     [GeneratedRegex(@"(?:^|;)\s*margin\s*:", RegexOptions.IgnoreCase)]

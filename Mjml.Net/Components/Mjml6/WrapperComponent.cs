@@ -17,6 +17,9 @@ public partial class WrapperComponent : SectionComponent
     [Bind("gap", BindType.Pixels)]
     public string? Gap;
 
+    [Bind("gap--responsive", BindType.Pixels)]
+    public string? GapResponsive;
+
     protected override void RenderWrappedChildren(IHtmlRenderer renderer, GlobalContext context)
     {
         foreach (var child in ChildNodes)

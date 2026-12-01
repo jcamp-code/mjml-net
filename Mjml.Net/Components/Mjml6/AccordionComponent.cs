@@ -9,6 +9,7 @@ public partial class AccordionComponent : BodyComponentBase, IContainerClasses
     private bool hasModifierClasses;
     private string? containerDarkClass;
     private string? borderDarkClass;
+    private string? containerResponsiveClass;
 
     private static readonly AllowedParents Parents =
     [
@@ -50,6 +51,9 @@ public partial class AccordionComponent : BodyComponentBase, IContainerClasses
     [Bind("icon-height", BindType.PixelsOrPercent)]
     public string IconHeight = "32px";
 
+    [Bind("icon-height--responsive", BindType.PixelsOrPercent)]
+    public string? IconHeightResponsive;
+
     [Bind("icon-position", BindType.LeftRight)]
     public string IconPosition = "right";
 
@@ -65,6 +69,9 @@ public partial class AccordionComponent : BodyComponentBase, IContainerClasses
     [Bind("icon-width", BindType.PixelsOrPercent)]
     public string IconWidth = "32px";
 
+    [Bind("icon-width--responsive", BindType.PixelsOrPercent)]
+    public string? IconWidthResponsive;
+
     [Bind("icon-wrapped-alt", BindType.String)]
     public string IconWrappedAlt = "+";
 
@@ -77,17 +84,32 @@ public partial class AccordionComponent : BodyComponentBase, IContainerClasses
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "10px 25px";
 
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
     [Bind("padding-bottom", BindType.PixelsOrPercent)]
     public string? PaddingBottom;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
 
     [Bind("padding-left", BindType.PixelsOrPercent)]
     public string? PaddingLeft;
 
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
     [Bind("padding-right", BindType.PixelsOrPercent)]
     public string? PaddingRight;
 
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     [Bind("role")]
     public string? Role;
@@ -96,7 +118,7 @@ public partial class AccordionComponent : BodyComponentBase, IContainerClasses
     {
         RegisterModifierClasses(context);
 
-        return element.Class(CssClass).Class(containerDarkClass);
+        return element.Class(CssClass).Class(containerDarkClass).Class(containerResponsiveClass);
     }
 
     private void RegisterModifierClasses(GlobalContext context)
@@ -111,7 +133,11 @@ public partial class AccordionComponent : BodyComponentBase, IContainerClasses
         containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
         borderDarkClass = Modifiers.Dark(context, "border-color", BorderColorDark);
 
+        // Like MJML, the responsive classes are registered after the dark classes.
+        containerResponsiveClass = Modifiers.ResponsivePadding(context, PaddingResponsive, PaddingTopResponsive, PaddingRightResponsive, PaddingBottomResponsive, PaddingLeftResponsive);
+
         Modifiers.EmitDark(context);
+        Modifiers.EmitResponsive(context);
     }
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
@@ -176,8 +202,10 @@ public partial class AccordionComponent : BodyComponentBase, IContainerClasses
         add("icon-unwrapped-url--dark", IconUnwrappedUrlDark);
         add("icon-align", IconAlign);
         add("icon-height", IconHeight);
+        add("icon-height--responsive", IconHeightResponsive);
         add("icon-position", IconPosition);
         add("icon-width", IconWidth);
+        add("icon-width--responsive", IconWidthResponsive);
         add("icon-unwrapped-url", IconUnwrappedUrl);
         add("icon-unwrapped-alt", IconUnwrappedAlt);
         add("icon-wrapped-url", IconWrappedUrl);

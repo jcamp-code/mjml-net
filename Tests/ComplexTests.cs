@@ -9,14 +9,6 @@ public class ComplexTests
 {
     private static readonly ConcurrentDictionary<MjmlVersion, Lazy<ConcurrentDictionary<string, string>>> Cache = new ConcurrentDictionary<MjmlVersion, Lazy<ConcurrentDictionary<string, string>>>();
 
-    // The samples of features that are not implemented yet.
-    private static readonly HashSet<string> PendingTemplates =
-    [
-        "mjml6/tailwind-button.mjml",
-        "mjml6/tailwind-card.mjml",
-        "mjml6/tailwind-list.mjml",
-    ];
-
     private static readonly MjmlOptions Options = new MjmlOptions
     {
         // Easier for debugging errors.
@@ -24,6 +16,12 @@ public class ComplexTests
 
         // Use validation, so that we also catch errors here.
         Validator = StrictValidator.Instance
+    };
+
+    // MJML always inlines the inline styles, which needs the post processor.
+    private static readonly MjmlOptions InlineOptions = Options with
+    {
+        PostProcessors = [AngleSharpPostProcessor.Default]
     };
 
     public static IEnumerable<string> Cultures()
@@ -57,12 +55,7 @@ public class ComplexTests
         {
             foreach (var file in Directory.GetFiles(Path.Combine("Templates", "mjml6"), "*.mjml", SearchOption.TopDirectoryOnly).Select(x => new FileInfo(x)))
             {
-                var name = $"mjml6/{file.Name}";
-
-                if (!PendingTemplates.Contains(name))
-                {
-                    yield return name;
-                }
+                yield return $"mjml6/{file.Name}";
             }
         }
     }
@@ -98,7 +91,11 @@ public class ComplexTests
     {
         var source = File.ReadAllText($"Templates/{template}");
 
-        var (html, errors) = new MjmlRenderer(version).Render(source, Options);
+        var renderer = new MjmlRenderer(version);
+
+        var (html, errors) = source.Contains("inline=\"inline\"", StringComparison.Ordinal)
+            ? renderer.RenderAsync(source, InlineOptions).AsTask().GetAwaiter().GetResult()
+            : renderer.Render(source, Options);
 
         Assert.DoesNotContain(errors, x => x.Type != ValidationErrorType.UnknownAttribute);
         return html;

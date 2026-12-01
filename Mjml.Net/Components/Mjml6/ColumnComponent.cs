@@ -66,6 +66,9 @@ public partial class ColumnComponent : BodyComponentBase
     [Bind("direction", BindType.Direction)]
     public string? Direction;
 
+    [Bind("direction--responsive", BindType.Direction)]
+    public string? DirectionResponsive;
+
     [Bind("inner-background-color", BindType.Color)]
     public string? InnerBackgroundColor;
 
@@ -108,6 +111,21 @@ public partial class ColumnComponent : BodyComponentBase
     [Bind("mobile-width")]
     public string? MobileWidth;
 
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
+
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
+
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string? Padding;
 
@@ -129,6 +147,9 @@ public partial class ColumnComponent : BodyComponentBase
     [Bind("vertical-align", BindType.VerticalAlign)]
     public string VerticalAlign = "top";
 
+    [Bind("width--responsive", BindType.PixelsOrPercent)]
+    public string? WidthResponsive;
+
     [Bind("width", BindType.PixelsOrPercent)]
     public string? Width;
 
@@ -137,6 +158,7 @@ public partial class ColumnComponent : BodyComponentBase
     private double containerWidth;
     private string? outerDarkClass;
     private string? innerDarkClass;
+    private string? gutterResponsiveClass;
     private int nonRawSiblings;
 
     public override void Measure(GlobalContext context, double parentWidth, int numSiblings, int numNonRawSiblings)
@@ -187,10 +209,22 @@ public partial class ColumnComponent : BodyComponentBase
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        var columnClass = GetColumnClass(context);
+
+        // Like MJML, the responsive classes are registered after the class of the column and before the dark classes.
+        var divResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("direction", DirectionResponsive),
+            new ModifierDeclaration("width", WidthResponsive)
+        ]);
+
+        gutterResponsiveClass = Modifiers.ResponsivePadding(context, PaddingResponsive, PaddingTopResponsive, PaddingRightResponsive, PaddingBottomResponsive, PaddingLeftResponsive);
+
         renderer.StartElement("div") // Style div
-            .Class(GetColumnClass(context))
+            .Class(columnClass)
             .Class(HasColumnGutter() ? GetDesktopGutterClassName() : null)
             .Class(CssClass)
+            .Class(divResponsiveClass)
             .Style("font-size", "0px")
             .Style("text-align", "left")
             .Style("direction", Direction)
@@ -237,8 +271,9 @@ public partial class ColumnComponent : BodyComponentBase
             new ModifierDeclaration("border-right-color", SectionComponent.SideColor(InnerBorderRightColorDark, InnerBorderColorDark))
         ]);
 
-        // Columns always add the dark styles, if there are any.
+        // Columns always add the dark and responsive styles, if there are any.
         Modifiers.EmitDark(context);
+        Modifiers.EmitResponsive(context);
     }
 
     private string GetWidth()
@@ -251,7 +286,7 @@ public partial class ColumnComponent : BodyComponentBase
         // Columns in a group are not stacked, so they keep the width reduced by the gutter.
         if (Parent is GroupComponent && HasColumnGutter())
         {
-            var desktopWidth = GetDesktopWidth();
+            var desktopWidth = GetWidthWithGutter(GetMobileGutter());
 
             if (IsPercent())
             {
@@ -444,6 +479,7 @@ public partial class ColumnComponent : BodyComponentBase
         renderer.StartElement("tr");
         renderer.StartElement("td") // Style gutter
             .Class(outerDarkClass)
+            .Class(gutterResponsiveClass)
             .Style("background-color", BackgroundColor)
             .Style("border", Border)
             .Style("border-bottom", BorderBottom)
@@ -475,7 +511,7 @@ public partial class ColumnComponent : BodyComponentBase
 
         if (HasColumnGutter())
         {
-            width = GetDesktopWidth();
+            width = GetWidthWithGutter(GetGutter());
         }
         else if (isPercent)
         {
@@ -492,8 +528,8 @@ public partial class ColumnComponent : BodyComponentBase
 
         context.SetGlobalData(className, MediaQuery.Width(className, FormattableString.Invariant($"{width}{(isPercent ? "%" : "px")}"), MjmlVersion.Mjml6));
 
-        // Columns in a group already have the gutter padding inline.
-        if (HasColumnGutter() && Parent is not GroupComponent)
+        // Columns in a group already have the gutter padding inline, unless it differs on mobile.
+        if (HasColumnGutter() && (Parent is not GroupComponent || !string.IsNullOrEmpty(GetResponsiveGutter())))
         {
             var gutterClassName = GetDesktopGutterClassName();
 
@@ -513,9 +549,21 @@ public partial class ColumnComponent : BodyComponentBase
         return GetSection()?.Gutter;
     }
 
+    private string? GetResponsiveGutter()
+    {
+        return GetSection()?.GutterResponsive;
+    }
+
+    private string? GetMobileGutter()
+    {
+        var responsive = GetResponsiveGutter();
+
+        return string.IsNullOrEmpty(responsive) ? GetGutter() : responsive;
+    }
+
     private bool HasColumnGutter()
     {
-        return !string.IsNullOrEmpty(GetGutter());
+        return !string.IsNullOrEmpty(GetGutter()) || !string.IsNullOrEmpty(GetResponsiveGutter());
     }
 
     private bool IsRightToLeft()
@@ -549,9 +597,9 @@ public partial class ColumnComponent : BodyComponentBase
         return (index, Math.Max(1, siblings));
     }
 
-    private double GetNormalizedGutterValue(bool targetPercent)
+    private double GetNormalizedGutterValue(bool targetPercent, string? gutter)
     {
-        var (value, unit) = UnitParser.Parse(GetGutter(), Unit.Pixels);
+        var (value, unit) = UnitParser.Parse(gutter, Unit.Pixels);
 
         var isPercent = unit == Unit.Percent;
 
@@ -568,12 +616,17 @@ public partial class ColumnComponent : BodyComponentBase
         return containerWidth * value / 100;
     }
 
-    private double GetDesktopWidth()
+    private double GetWidthWithGutter(string? gutterSource)
     {
         var isPercent = IsPercent();
         var (index, siblings) = GetPosition();
 
-        var gutter = GetNormalizedGutterValue(isPercent);
+        if (string.IsNullOrEmpty(gutterSource))
+        {
+            return isPercent ? CurrentWidth.Value : NormalizePxValue(CurrentWidth.Value);
+        }
+
+        var gutter = GetNormalizedGutterValue(isPercent, gutterSource);
         var reduction = gutter * (siblings - 1) / siblings;
 
         var reducedWidth = Math.Max(0, NormalizeUnitValue(CurrentWidth.Value - reduction));
@@ -595,7 +648,7 @@ public partial class ColumnComponent : BodyComponentBase
         var isPercent = IsPercent();
         var (index, siblings) = GetPosition();
 
-        var gutter = GetNormalizedGutterValue(isPercent);
+        var gutter = GetNormalizedGutterValue(isPercent, GetGutter());
 
         if (!isPercent)
         {
@@ -609,7 +662,7 @@ public partial class ColumnComponent : BodyComponentBase
         return $"mj-column-gutter-{siblings}-{index + 1}-{gutterUnit}-{gutterValue}{gutterDirection}";
     }
 
-    private (double Top, double Right, double Bottom, double Left) GetDesktopPaddingValues(bool isPercent)
+    private (double Top, double Right, double Bottom, double Left) GetDesktopPaddingValues(bool isPercent, string? gutterSource)
     {
         var (index, siblings) = GetPosition();
 
@@ -618,7 +671,7 @@ public partial class ColumnComponent : BodyComponentBase
             return (0, 0, 0, 0);
         }
 
-        var gutter = GetNormalizedGutterValue(isPercent);
+        var gutter = GetNormalizedGutterValue(isPercent, gutterSource);
 
         if (!isPercent)
         {
@@ -645,7 +698,7 @@ public partial class ColumnComponent : BodyComponentBase
         var (index, siblings) = GetPosition();
 
         // Stacked columns are separated vertically, but not on the outer edges.
-        var half = UnitParser.Parse(GetGutter()).Value / 2;
+        var half = UnitParser.Parse(GetMobileGutter()).Value / 2;
 
         return (index == 0 ? 0 : half, 0, index + 1 == siblings ? 0 : half, 0);
     }
@@ -666,7 +719,7 @@ public partial class ColumnComponent : BodyComponentBase
     {
         var isPercent = IsPercent();
 
-        return FormatPadding(GetDesktopPaddingValues(isPercent), isPercent);
+        return FormatPadding(GetDesktopPaddingValues(isPercent, GetGutter()), isPercent);
     }
 
     private string? GetMobileGutterPadding()
@@ -679,11 +732,11 @@ public partial class ColumnComponent : BodyComponentBase
         // Columns in a group are not stacked on mobile.
         if (Parent is GroupComponent)
         {
-            return GetDesktopPadding();
+            return FormatPadding(GetDesktopPaddingValues(IsPercent(), GetMobileGutter()), IsPercent());
         }
 
         // The mobile padding keeps the unit of the gutter.
-        return FormatPadding(GetMobilePaddingValues(), UnitParser.Parse(GetGutter(), Unit.Pixels).Unit == Unit.Percent);
+        return FormatPadding(GetMobilePaddingValues(), UnitParser.Parse(GetMobileGutter(), Unit.Pixels).Unit == Unit.Percent);
     }
 
     public string? GetOutlookGutterPadding()
@@ -693,7 +746,7 @@ public partial class ColumnComponent : BodyComponentBase
             return null;
         }
 
-        return FormatPadding(GetDesktopPaddingValues(false), false);
+        return FormatPadding(GetDesktopPaddingValues(false, GetGutter()), false);
     }
 
     private bool HasBorderRadius()
@@ -708,14 +761,15 @@ public partial class ColumnComponent : BodyComponentBase
 
     private bool HasGutter()
     {
-        if (!string.IsNullOrEmpty(PaddingBottom) ||
+        return
+            !string.IsNullOrEmpty(PaddingBottom) ||
             !string.IsNullOrEmpty(PaddingLeft) ||
             !string.IsNullOrEmpty(PaddingRight) ||
-            !string.IsNullOrEmpty(PaddingTop))
-        {
-            return true;
-        }
-
-        return false;
+            !string.IsNullOrEmpty(PaddingTop) ||
+            PaddingResponsive != null ||
+            PaddingTopResponsive != null ||
+            PaddingRightResponsive != null ||
+            PaddingBottomResponsive != null ||
+            PaddingLeftResponsive != null;
     }
 }

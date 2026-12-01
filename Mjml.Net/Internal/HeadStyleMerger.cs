@@ -5,6 +5,7 @@ namespace Mjml.Net.Internal;
 internal static class HeadStyleMerger
 {
     private const string PlainStyleStart = "<style>";
+    private const string InlineStyleStart = "<style inline=\"inline\">";
     private const string StyleEnd = "</style>";
     private const string ConditionalStart = "<!--[if mso]>";
     private const string ConditionalEnd = "<![endif]-->";
@@ -24,6 +25,10 @@ internal static class HeadStyleMerger
         // merged into one element, and adjacent Outlook conditionals are merged into one block.
         var inGroup = false;
         var pendingWhitespace = ReadOnlySpan<char>.Empty;
+
+        // MJML never adds the inline styles to the head, so they do not separate other styles. They are kept for the
+        // post processor that inlines and removes them.
+        List<(int Start, int Length)>? inlineStyles = null;
 
         var pos = 0;
         while (pos < head.Length)
@@ -79,8 +84,15 @@ internal static class HeadStyleMerger
                 var bodyEnd = tagEnd != -1 ? head.IndexOf(StyleEnd, tagEnd + 1, StringComparison.Ordinal) : -1;
                 var tokenEnd = bodyEnd != -1 ? bodyEnd + StyleEnd.Length : head.Length;
 
-                CloseGroup(output, ref inGroup, ref pendingWhitespace);
-                output.Append(head.AsSpan(pos, tokenEnd - pos));
+                if (span.StartsWith(InlineStyleStart, StringComparison.Ordinal))
+                {
+                    (inlineStyles ??= []).Add((pos, tokenEnd - pos));
+                }
+                else
+                {
+                    CloseGroup(output, ref inGroup, ref pendingWhitespace);
+                    output.Append(head.AsSpan(pos, tokenEnd - pos));
+                }
 
                 pos = tokenEnd;
             }
@@ -123,6 +135,14 @@ internal static class HeadStyleMerger
         }
 
         CloseGroup(output, ref inGroup, ref pendingWhitespace);
+
+        if (inlineStyles != null)
+        {
+            foreach (var (start, length) in inlineStyles)
+            {
+                output.Append(head.AsSpan(start, length));
+            }
+        }
     }
 
     private static void CloseGroup(StringBuilder output, ref bool inGroup, ref ReadOnlySpan<char> pendingWhitespace)

@@ -25,8 +25,11 @@ public partial class NavbarLinkComponent : BodyComponentBase
     [Bind("font-family", BindType.String)]
     public string FontFamily = "Ubuntu, sans-serif";
 
-    [Bind("font-size", BindType.Pixels)]
+    [Bind("font-size", BindType.PixelsOrRem)]
     public string FontSize = "16px";
+
+    [Bind("font-size--responsive", BindType.PixelsOrRem)]
+    public string? FontSizeResponsive;
 
     [Bind("font-style", BindType.String)]
     public string? FontStyle;
@@ -40,8 +43,11 @@ public partial class NavbarLinkComponent : BodyComponentBase
     [Bind("letter-spacing", BindType.PixelsOrEm)]
     public string? LetterSpacing;
 
-    [Bind("line-height", BindType.PixelsOrPercentOrNone)]
+    [Bind("line-height", BindType.PixelsOrPercentOrEmOrRem)]
     public string LineHeight = "150%";
+
+    [Bind("line-height--responsive", BindType.PixelsOrPercentOrEmOrRem)]
+    public string? LineHeightResponsive;
 
     [Bind("name", BindType.String)]
     public string? Name;
@@ -49,17 +55,32 @@ public partial class NavbarLinkComponent : BodyComponentBase
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "15px 10px";
 
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
     [Bind("padding-bottom", BindType.PixelsOrPercent)]
     public string? PaddingBottom;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
 
     [Bind("padding-left", BindType.PixelsOrPercent)]
     public string? PaddingLeft;
 
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
     [Bind("padding-right", BindType.PixelsOrPercent)]
     public string? PaddingRight;
 
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     [Bind("rel", BindType.String)]
     public string? Rel;
@@ -82,8 +103,19 @@ public partial class NavbarLinkComponent : BodyComponentBase
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
         var colorDarkClass = Modifiers.Dark(context, "color", ColorDark);
+        var responsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("font-size", FontSizeResponsive),
+            new ModifierDeclaration("line-height", LineHeightResponsive),
+            new ModifierDeclaration("padding", PaddingResponsive),
+            new ModifierDeclaration("padding-top", PaddingTopResponsive),
+            new ModifierDeclaration("padding-right", PaddingRightResponsive),
+            new ModifierDeclaration("padding-bottom", PaddingBottomResponsive),
+            new ModifierDeclaration("padding-left", PaddingLeftResponsive)
+        ]);
 
         Modifiers.EmitDark(context);
+        Modifiers.EmitResponsive(context);
 
         var link = Href;
 
@@ -109,7 +141,7 @@ public partial class NavbarLinkComponent : BodyComponentBase
             .Attr("name", Name)
             .Attr("rel", Rel)
             .Attr("target", Target)
-            .Class("mj-link").Class(CssClass).Class(colorDarkClass)
+            .Class("mj-link").Class(CssClass).Class(colorDarkClass).Class(responsiveClass)
             .Style("color", Color)
             .Style("display", "inline-block")
             .Style("font-family", FontFamily)

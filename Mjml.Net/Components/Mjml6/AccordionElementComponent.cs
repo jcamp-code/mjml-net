@@ -35,6 +35,9 @@ public partial class AccordionElementComponent : BodyComponentBase
     [Bind("icon-height", BindType.PixelsOrPercent)]
     public string? IconHeight;
 
+    [Bind("icon-height--responsive", BindType.PixelsOrPercent)]
+    public string? IconHeightResponsive;
+
     [Bind("icon-position", BindType.LeftRight)]
     public string? IconPosition;
 
@@ -50,6 +53,9 @@ public partial class AccordionElementComponent : BodyComponentBase
     [Bind("icon-width", BindType.PixelsOrPercent)]
     public string? IconWidth;
 
+    [Bind("icon-width--responsive", BindType.PixelsOrPercent)]
+    public string? IconWidthResponsive;
+
     [Bind("icon-wrapped-alt", BindType.String)]
     public string? IconWrappedAlt;
 
@@ -58,6 +64,8 @@ public partial class AccordionElementComponent : BodyComponentBase
 
     [Bind("icon-wrapped-url", BindType.String)]
     public string? IconWrappedUrl;
+
+    public string? IconResponsiveClass { get; private set; }
 
     protected override void BeforeBind(GlobalContext context)
     {
@@ -92,7 +100,15 @@ public partial class AccordionElementComponent : BodyComponentBase
     {
         var backgroundDarkClass = Modifiers.Dark(context, "background-color", BackgroundColorDark);
 
+        // The icons of the title use the class, which MJML registers before any child.
+        IconResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("width", IconWidthResponsive),
+            new ModifierDeclaration("height", IconHeightResponsive)
+        ]);
+
         Modifiers.EmitDark(context);
+        Modifiers.EmitResponsive(context);
 
         renderer.StartElement("tr")
             .Class(CssClass);
@@ -149,8 +165,10 @@ public partial class AccordionElementComponent : BodyComponentBase
         add("border-color--dark", BorderColorDark);
         add("icon-align", IconAlign);
         add("icon-height", IconHeight);
+        add("icon-height--responsive", IconHeightResponsive);
         add("icon-position", IconPosition);
         add("icon-width", IconWidth);
+        add("icon-width--responsive", IconWidthResponsive);
         add("icon-unwrapped-url", IconUnwrappedUrl);
         add("icon-unwrapped-alt", IconUnwrappedAlt);
         add("icon-wrapped-url", IconWrappedUrl);

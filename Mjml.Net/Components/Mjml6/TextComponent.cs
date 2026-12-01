@@ -6,6 +6,8 @@ public partial class TextComponent : BodyComponentBase, IContainerClasses
 {
     private bool hasModifierClasses;
     private string? containerDarkClass;
+    private string? containerResponsiveClass;
+    private string? textResponsiveClass;
     private string? colorDarkClass;
 
     private static readonly AllowedParents Parents =
@@ -22,6 +24,9 @@ public partial class TextComponent : BodyComponentBase, IContainerClasses
 
     [Bind("align", BindType.AlignJustify)]
     public string Align = "left";
+
+    [Bind("align--responsive", BindType.AlignJustify)]
+    public string? AlignResponsive;
 
     [Bind("color", BindType.Color)]
     public string Color = "#000000";
@@ -41,8 +46,11 @@ public partial class TextComponent : BodyComponentBase, IContainerClasses
     [Bind("font-family")]
     public string FontFamily = "Ubuntu, sans-serif";
 
-    [Bind("font-size", BindType.Pixels)]
+    [Bind("font-size", BindType.PixelsOrRem)]
     public string FontSize = "16px";
+
+    [Bind("font-size--responsive", BindType.PixelsOrRem)]
+    public string? FontSizeResponsive;
 
     [Bind("font-style")]
     public string FontStyle;
@@ -50,17 +58,38 @@ public partial class TextComponent : BodyComponentBase, IContainerClasses
     [Bind("font-weight")]
     public string? FontWeight;
 
-    [Bind("height", BindType.Pixels)]
+    [Bind("height", BindType.PixelsOrPercent)]
     public string? Height;
+
+    [Bind("height--responsive", BindType.PixelsOrPercent)]
+    public string? HeightResponsive;
 
     [Bind("letter-spacing", BindType.PixelsOrEm)]
     public string LetterSpacing;
 
-    [Bind("line-height", BindType.PixelsOrPercentOrNone)]
+    [Bind("line-height", BindType.PixelsOrPercentOrEmOrRemOrNone)]
     public string LineHeight = "150%";
+
+    [Bind("line-height--responsive", BindType.PixelsOrPercentOrEmOrRem)]
+    public string? LineHeightResponsive;
 
     [Bind("normalize-elements")]
     public string? NormalizeElements;
+
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
+
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "10px 25px";
@@ -90,7 +119,7 @@ public partial class TextComponent : BodyComponentBase, IContainerClasses
     {
         RegisterModifierClasses(context);
 
-        return element.Class(CssClass).Class(containerDarkClass);
+        return element.Class(CssClass).Class(containerDarkClass).Class(containerResponsiveClass);
     }
 
     private void RegisterModifierClasses(GlobalContext context)
@@ -105,7 +134,18 @@ public partial class TextComponent : BodyComponentBase, IContainerClasses
         containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
         colorDarkClass = Modifiers.Dark(context, "color", ColorDark);
 
+        // Like MJML, the responsive classes are registered after the dark classes.
+        containerResponsiveClass = Modifiers.ResponsivePadding(context, PaddingResponsive, PaddingTopResponsive, PaddingRightResponsive, PaddingBottomResponsive, PaddingLeftResponsive);
+        textResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("font-size", FontSizeResponsive),
+            new ModifierDeclaration("line-height", LineHeightResponsive),
+            new ModifierDeclaration("text-align", AlignResponsive),
+            new ModifierDeclaration("height", HeightResponsive)
+        ]);
+
         Modifiers.EmitDark(context);
+        Modifiers.EmitResponsive(context);
     }
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
@@ -160,6 +200,7 @@ public partial class TextComponent : BodyComponentBase, IContainerClasses
     {
         renderer.StartElement("div")
             .Class(colorDarkClass)
+            .Class(textResponsiveClass)
             .Class(normalizeElements != ListElements.None ? "normalize" : null)
             .Style("font-family", FontFamily)
             .Style("font-size", FontSize)

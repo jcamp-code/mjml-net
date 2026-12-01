@@ -23,6 +23,20 @@ public class Mjml6ValidationTests
         </mjml>
         """;
 
+    private const string UnitSource = """
+        <mjml>
+          <mj-body>
+            <mj-section>
+              <mj-column>
+                <mj-text font-size="1.2rem" line-height="1.5em" font-size--responsive="1rem" padding--responsive="4px">Text</mj-text>
+                <mj-button line-height="2rem" text-align="justify">Button</mj-button>
+                <mj-spacer height="10%" />
+              </mj-column>
+            </mj-section>
+          </mj-body>
+        </mjml>
+        """;
+
     [Fact]
     public void Should_require_dark_mode_support_for_dark_attributes()
     {
@@ -57,5 +71,33 @@ public class Mjml6ValidationTests
 
         Assert.NotEmpty(errors);
         Assert.All(errors, x => Assert.Equal(ValidationErrorType.UnknownAttribute, x.Type));
+    }
+
+    [Fact]
+    public void Should_validate_units_like_mjml6()
+    {
+        var (_, errors) = new MjmlRenderer(MjmlVersion.Mjml6).Render(UnitSource, new MjmlOptions { Validator = StrictValidator.Instance });
+
+        // MJML 6.0.0-alpha.1 accepts rem and em units and only rejects the justified button.
+        var error = Assert.Single(errors);
+
+        Assert.Equal((6, ValidationErrorType.InvalidAttribute), (error.Position.LineNumber, error.Type));
+    }
+
+    [Fact]
+    public void Should_validate_units_like_mjml5()
+    {
+        var (_, errors) = new MjmlRenderer().Render(UnitSource, new MjmlOptions { Validator = StrictValidator.Instance });
+
+        // MJML 5.4.1 rejects the units of the text and does not know the responsive attributes.
+        var textErrors = errors.Where(x => x.Position.LineNumber == 5).Select(x => x.Type).Order().ToList();
+
+        Assert.Equal(
+        [
+            ValidationErrorType.InvalidAttribute,
+            ValidationErrorType.InvalidAttribute,
+            ValidationErrorType.UnknownAttribute,
+            ValidationErrorType.UnknownAttribute,
+        ], textErrors);
     }
 }

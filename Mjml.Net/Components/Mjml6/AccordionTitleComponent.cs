@@ -6,6 +6,7 @@ namespace Mjml.Net.Components.Mjml6;
 public partial class AccordionTitleComponent : BodyComponentBase
 {
     private string? colorDarkClass;
+    private string? contentResponsiveClass;
 
     private static readonly AllowedParents Parents =
     [
@@ -36,8 +37,11 @@ public partial class AccordionTitleComponent : BodyComponentBase
     [Bind("font-family", BindType.String)]
     public string? FontFamily;
 
-    [Bind("font-size", BindType.Pixels)]
+    [Bind("font-size", BindType.PixelsOrRem)]
     public string FontSize = "16px";
+
+    [Bind("font-size--responsive", BindType.PixelsOrRem)]
+    public string? FontSizeResponsive;
 
     [Bind("font-weight", BindType.String)]
     public string? FontWeight;
@@ -69,17 +73,32 @@ public partial class AccordionTitleComponent : BodyComponentBase
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "16px";
 
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
     [Bind("padding-bottom", BindType.PixelsOrPercent)]
     public string? PaddingBottom;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
 
     [Bind("padding-left", BindType.PixelsOrPercent)]
     public string? PaddingLeft;
 
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
     [Bind("padding-right", BindType.PixelsOrPercent)]
     public string? PaddingRight;
 
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     [BindText]
     public InnerTextOrHtml? Text;
@@ -95,7 +114,18 @@ public partial class AccordionTitleComponent : BodyComponentBase
 
         colorDarkClass = Modifiers.Dark(context, "color", ColorDark);
 
+        contentResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("font-size", FontSizeResponsive),
+            new ModifierDeclaration("padding", PaddingResponsive),
+            new ModifierDeclaration("padding-top", PaddingTopResponsive),
+            new ModifierDeclaration("padding-right", PaddingRightResponsive),
+            new ModifierDeclaration("padding-bottom", PaddingBottomResponsive),
+            new ModifierDeclaration("padding-left", PaddingLeftResponsive)
+        ]);
+
         Modifiers.EmitDark(context);
+        Modifiers.EmitResponsive(context);
 
         renderer.StartElement("div")
             .Class("mj-accordion-title");
@@ -131,6 +161,7 @@ public partial class AccordionTitleComponent : BodyComponentBase
         renderer.StartElement("td") // Style td
             .Class(CssClass)
             .Class(colorDarkClass)
+            .Class(contentResponsiveClass)
             .Style("width", "100%")
             .Style("color", Color)
             .Style("font-size", FontSize)
@@ -180,6 +211,7 @@ public partial class AccordionTitleComponent : BodyComponentBase
             .Attr("src", src)
             .Attr("alt", alt)
             .Class(toggleClass)
+            .Class((Parent as AccordionElementComponent)?.IconResponsiveClass)
             .Style("display", "none")
             .Style("height", IconHeight)
             .Style("width", IconWidth);

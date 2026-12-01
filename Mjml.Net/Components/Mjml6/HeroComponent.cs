@@ -1,4 +1,5 @@
 ﻿using Mjml.Net.Components.Body;
+using Mjml.Net.Extensions;
 
 namespace Mjml.Net.Components.Mjml6;
 
@@ -13,6 +14,8 @@ public partial class HeroComponent : BodyComponentBase
     private string? backgroundDarkClass;
     private string? backgroundImageDarkClass;
     private string? innerBackgroundDarkClass;
+    private string? outerResponsiveClass;
+    private string? innerResponsiveClass;
 
     public override AllowedParents? AllowedParents => Parents;
 
@@ -36,8 +39,14 @@ public partial class HeroComponent : BodyComponentBase
     [Bind("background-height", BindType.PixelsOrPercent)]
     public string? BackgroundHeight;
 
+    [Bind("background-height--responsive", BindType.PixelsOrPercent)]
+    public string? BackgroundHeightResponsive;
+
     [Bind("background-position")]
     public string BackgroundPosition = "center";
+
+    [Bind("background-position--responsive", BindType.String)]
+    public string? BackgroundPositionResponsive;
 
     [Bind("background-url")]
     public string? BackgroundUrl;
@@ -48,8 +57,14 @@ public partial class HeroComponent : BodyComponentBase
     [Bind("background-url--dark")]
     public string? BackgroundUrlDark;
 
+    [Bind("background-width--responsive", BindType.PixelsOrPercent)]
+    public string? BackgroundWidthResponsive;
+
     [Bind("border-radius")]
     public string? BorderRadius;
+
+    [Bind("height--responsive", BindType.PixelsOrPercent)]
+    public string? HeightResponsive;
 
     [Bind("height", BindType.PixelsOrPercent)]
     public string Height = "0px";
@@ -59,6 +74,21 @@ public partial class HeroComponent : BodyComponentBase
 
     [Bind("inner-background-color--dark", BindType.Color)]
     public string? InnerBackgroundColorDark;
+
+    [Bind("inner-padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? InnerPaddingResponsive;
+
+    [Bind("inner-padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? InnerPaddingBottomResponsive;
+
+    [Bind("inner-padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? InnerPaddingLeftResponsive;
+
+    [Bind("inner-padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? InnerPaddingRightResponsive;
+
+    [Bind("inner-padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? InnerPaddingTopResponsive;
 
     [Bind("inner-padding", BindType.FourPixelsOrPercent)]
     public string? InnerPadding;
@@ -77,6 +107,21 @@ public partial class HeroComponent : BodyComponentBase
 
     [Bind("mode")]
     public string Mode = "fixed-height";
+
+    [Bind("padding--responsive", BindType.FourPixelsOrPercent)]
+    public string? PaddingResponsive;
+
+    [Bind("padding-bottom--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingBottomResponsive;
+
+    [Bind("padding-left--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingLeftResponsive;
+
+    [Bind("padding-right--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingRightResponsive;
+
+    [Bind("padding-top--responsive", BindType.PixelsOrPercent)]
+    public string? PaddingTopResponsive;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string? Padding;
@@ -134,6 +179,31 @@ public partial class HeroComponent : BodyComponentBase
         {
             Modifiers.EmitDark(context);
         }
+
+        Modifiers.EmitResponsive(context);
+
+        // Like MJML, the responsive classes are registered after the dark classes.
+        var responsiveBackgroundSize = BackgroundWidthResponsive != null || BackgroundHeightResponsive != null
+            ? $"{BackgroundWidthResponsive ?? BackgroundWidth ?? "auto"} {BackgroundHeightResponsive ?? BackgroundHeight ?? "auto"}"
+            : null;
+
+        outerResponsiveClass = Modifiers.Responsive(context,
+        [
+            new ModifierDeclaration("background-size", responsiveBackgroundSize),
+            new ModifierDeclaration("background-position", BackgroundPositionResponsive),
+            new ModifierDeclaration("height", HeightResponsive),
+            new ModifierDeclaration("padding", PaddingResponsive),
+            new ModifierDeclaration("padding-top", PaddingTopResponsive),
+            new ModifierDeclaration("padding-right", PaddingRightResponsive),
+            new ModifierDeclaration("padding-bottom", PaddingBottomResponsive),
+            new ModifierDeclaration("padding-left", PaddingLeftResponsive)
+        ]);
+
+        innerResponsiveClass = Modifiers.ResponsivePadding(context, InnerPaddingResponsive, InnerPaddingTopResponsive, InnerPaddingRightResponsive, InnerPaddingBottomResponsive, InnerPaddingLeftResponsive);
+
+        var fluidResponsiveClass = Mode == "fluid-height"
+            ? Modifiers.Responsive(context, [new ModifierDeclaration("padding-bottom", GetResponsiveBackgroundRatio())])
+            : null;
 
         var backgroundHeight = UnitParser.Parse(BackgroundHeight);
         var backgroundWidth = UnitParser.Parse(BackgroundWidth);
@@ -201,9 +271,10 @@ public partial class HeroComponent : BodyComponentBase
 
         if (Mode == "fluid-height")
         {
-            static void MagicId(IHtmlRenderer renderer, double backgroundRatio)
+            static void MagicId(IHtmlRenderer renderer, double backgroundRatio, string? responsiveClass)
             {
                 renderer.StartElement("td") // Style td-fluid
+                    .Class(responsiveClass)
                     .Style("width", "0.01%")
                     .Style("padding-bottom", $"{backgroundRatio}%")
                     .Style("mso-padding-bottom-alt", "0");
@@ -211,12 +282,13 @@ public partial class HeroComponent : BodyComponentBase
                 renderer.EndElement("td");
             }
 
-            MagicId(renderer, backgroundRatio);
+            MagicId(renderer, backgroundRatio, fluidResponsiveClass);
 
             renderer.StartElement("td") // Style: hero
                 .Attr("background", BackgroundUrl)
                 .Class(backgroundDarkClass)
                 .Class(backgroundImageDarkClass)
+                .Class(outerResponsiveClass)
                 .Style("background", backgroundString)
                 .Style("background-position", BackgroundPosition)
                 .Style("background-repeat", "no-repeat")
@@ -233,7 +305,7 @@ public partial class HeroComponent : BodyComponentBase
 
             renderer.EndElement("td");
 
-            MagicId(renderer, backgroundRatio);
+            MagicId(renderer, backgroundRatio, fluidResponsiveClass);
         }
         else
         {
@@ -247,6 +319,7 @@ public partial class HeroComponent : BodyComponentBase
                 .Attr("height", $"{height}")
                 .Class(backgroundDarkClass)
                 .Class(backgroundImageDarkClass)
+                .Class(outerResponsiveClass)
                 .Style("background", backgroundString)
                 .Style("background-position", BackgroundPosition)
                 .Style("background-repeat", "no-repeat")
@@ -310,6 +383,7 @@ public partial class HeroComponent : BodyComponentBase
             .Attr("align", Align)
             .Class("mj-hero-content")
             .Class(innerBackgroundDarkClass)
+            .Class(innerResponsiveClass)
             .Style("background-color", InnerBackgroundColor)
             .Style("float", Align)
             .Style("margin", "0px auto")
@@ -389,5 +463,19 @@ public partial class HeroComponent : BodyComponentBase
             renderer.EndElement("table");
         }
         renderer.EndConditional("<![endif]-->");
+    }
+
+    private string? GetResponsiveBackgroundRatio()
+    {
+        // Like parseFloat in JavaScript, only the leading number counts.
+        var height = UnitParser.Parse(BackgroundHeightResponsive ?? BackgroundHeight);
+        var width = UnitParser.Parse(BackgroundWidthResponsive ?? BackgroundWidth);
+
+        if (height.Unit == Unit.Unknown || width.Unit == Unit.Unknown || width.Value <= 0)
+        {
+            return null;
+        }
+
+        return $"{Math.Floor((height.Value / width.Value * 100) + 0.5).ToInvariantString()}%";
     }
 }
