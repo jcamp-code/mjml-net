@@ -58,8 +58,8 @@ public partial class AccordionTextComponent : BodyComponentBase
             .Class("mj-accordion-content");
 
         renderer.StartElement("table") // Style table
-            .Attr("cell-padding", "0")
-            .Attr("cell-spacing", "0")
+            .Attr("cellpadding", "0")
+            .Attr("cellspacing", "0")
             .Style("border-bottom", Border)
             .Style("width", "100%");
 

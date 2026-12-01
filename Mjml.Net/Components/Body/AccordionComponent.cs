@@ -67,8 +67,8 @@ public partial class AccordionComponent : BodyComponentBase
         context.SetGlobalData(ComponentName, new Style(HeadStyle));
 
         renderer.StartElement("table") // Style table
-            .Attr("cell-spacing", "0")
-            .Attr("cell-padding", "0")
+            .Attr("cellspacing", "0")
+            .Attr("cellpadding", "0")
             .Class("mj-accordion")
             .Style("border", Border)
             .Style("border-bottom", "none")
