@@ -3,7 +3,8 @@
 internal sealed class Binder : IBinder
 {
     private readonly Dictionary<string, string> attributes = [];
-    private readonly HashSet<string> ownAttributes = [];
+    private HashSet<string>? ownAttributes;
+    private bool trackOwnAttributes;
     private GlobalContext context;
     private IComponent? elementParent;
     private InnerTextOrHtml? currentText;
@@ -50,6 +51,7 @@ internal sealed class Binder : IBinder
     public Binder Setup(GlobalContext newContext, IComponent? newParent, string? newElementName = null)
     {
         context = newContext;
+        trackOwnAttributes = newContext.Version == MjmlVersion.Mjml6;
         elementName = newElementName!;
         elementParent = newParent;
         return this;
@@ -58,7 +60,8 @@ internal sealed class Binder : IBinder
     public void Clear()
     {
         attributes.Clear();
-        ownAttributes.Clear();
+        ownAttributes?.Clear();
+        trackOwnAttributes = false;
         InheritedOnly = false;
         context = null!;
         currentClasses = null;
@@ -71,17 +74,22 @@ internal sealed class Binder : IBinder
     public void SetAttribute(string name, string value)
     {
         attributes[name] = value;
-        ownAttributes.Add(name);
+
+        // Only MJML 6 needs to know which attributes are set on the element itself.
+        if (trackOwnAttributes)
+        {
+            (ownAttributes ??= []).Add(name);
+        }
     }
 
     public bool IsOwnAttribute(string name)
     {
-        return ownAttributes.Contains(name);
+        return ownAttributes?.Contains(name) == true;
     }
 
     public bool IsExplicitAttribute(string name)
     {
-        if (ownAttributes.Contains(name))
+        if (IsOwnAttribute(name))
         {
             return true;
         }
