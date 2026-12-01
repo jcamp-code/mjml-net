@@ -174,6 +174,7 @@ public partial class SocialElementComponent : BodyComponentBase
         {
             renderer.StartElement("td") // Style tdText
                 .Style("padding", TextPadding)
+                .Style("text-align", Align)
                 .Style("vertical-align", "middle");
 
             if (Href != null)
