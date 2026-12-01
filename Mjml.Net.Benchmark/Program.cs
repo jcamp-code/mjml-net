@@ -34,7 +34,10 @@ public static class Program
 
                 if (compare?.Length == 3)
                 {
-                    BenchmarkComparison.Write(compare[0], compare[1], compare[2]);
+                    if (!BenchmarkComparison.Write(compare[0], compare[1], compare[2]))
+                    {
+                        Environment.ExitCode = 1;
+                    }
                 }
                 else if (o.TestRunner)
                 {
