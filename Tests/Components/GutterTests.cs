@@ -2,12 +2,12 @@
 
 namespace Tests.Components;
 
-// The expected values are taken from MJML 5.4.1.
 public class GutterTests
 {
     [Fact]
     public void Should_render_gutter_between_columns()
     {
+        // The expected values in these tests are taken from MJML 5.4.1.
         var source = """
             <mjml>
                 <mj-body>

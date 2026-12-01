@@ -109,6 +109,22 @@ public partial class AccordionElementComponent : BodyComponentBase
         renderer.EndElement("tr");
     }
 
+    internal static string? ResolveFontFamily(IComponent child, string? fontFamily)
+    {
+        if (fontFamily != null)
+        {
+            return fontFamily;
+        }
+
+        // Titles and texts fall back to the element and then to the accordion, like MJML does.
+        if (child.Parent is AccordionElementComponent element)
+        {
+            return element.FontFamily ?? (element.Parent as AccordionComponent)?.FontFamily;
+        }
+
+        return null;
+    }
+
     public override void AddInheritingAttributes(Action<string, string?> add)
     {
         add("border", Border);

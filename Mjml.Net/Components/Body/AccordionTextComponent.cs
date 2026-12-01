@@ -69,7 +69,7 @@ public partial class AccordionTextComponent : BodyComponentBase
         renderer.StartElement("td") // Style td
             .Class(CssClass)
             .Style("background", BackgroundColor)
-            .Style("font-family", ResolveFontFamily())
+            .Style("font-family", AccordionElementComponent.ResolveFontFamily(this, FontFamily))
             .Style("font-size", FontSize)
             .Style("font-weight", FontWeight)
             .Style("letter-spacing", LetterSpacing)
@@ -88,21 +88,5 @@ public partial class AccordionTextComponent : BodyComponentBase
         renderer.EndElement("tbody");
         renderer.EndElement("table");
         renderer.EndElement("div");
-    }
-
-    private string? ResolveFontFamily()
-    {
-        if (FontFamily != null)
-        {
-            return FontFamily;
-        }
-
-        // Fall back to the element and then to the accordion, like MJML does.
-        if (Parent is AccordionElementComponent element)
-        {
-            return element.FontFamily ?? (element.Parent as AccordionComponent)?.FontFamily;
-        }
-
-        return null;
     }
 }
