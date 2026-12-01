@@ -24,46 +24,62 @@ public sealed partial class MjmlRenderer : IMjmlRenderer
     /// Initializes a new instance of the <see cref="MjmlRenderer"/> class.
     /// </summary>
     public MjmlRenderer()
+        : this(MjmlVersion.Mjml5)
     {
+    }
+
+    public MjmlRenderer(MjmlVersion version)
+    {
+        Version = version;
+
         // Use direct factories, because new T() in a generic method uses Activator.CreateInstance.
-        AddFactory(() => new AccordionComponent());
-        AddFactory(() => new AccordionElementComponent());
-        AddFactory(() => new AccordionTextComponent());
-        AddFactory(() => new AccordionTitleComponent());
         AddFactory(() => new AttributesComponent());
-        AddFactory(() => new BodyComponent());
         AddFactory(() => new BreakpointComponent());
-        AddFactory(() => new ButtonComponent());
-        AddFactory(() => new CarouselComponent());
-        AddFactory(() => new CarouselImageComponent());
-        AddFactory(() => new ColumnComponent());
-        AddFactory(() => new DividerComponent());
         AddFactory(() => new FontComponent());
-        AddFactory(() => new GroupComponent());
         AddFactory(() => new HeadComponent());
-        AddFactory(() => new HeroComponent());
         AddFactory(() => new IncludeComponent());
-        AddFactory(() => new ImageComponent());
-        AddFactory(() => new MsoButtonComponent());
-        AddFactory(() => new NavbarComponent());
-        AddFactory(() => new NavbarLinkComponent());
         AddFactory(() => new PreviewComponent());
         AddFactory(() => new RawComponent());
         AddFactory(() => new RootComponent());
-        AddFactory(() => new SectionComponent());
-        AddFactory(() => new SocialComponent());
-        AddFactory(() => new SocialElementComponent());
-        AddFactory(() => new SpacerComponent());
         AddFactory(() => new StyleComponent());
-        AddFactory(() => new TableComponent());
-        AddFactory(() => new TextComponent());
         AddFactory(() => new TitleComponent());
-        AddFactory(() => new WrapperComponent());
+
+        // The components of MJML 6 are registered in their own set, once they exist.
+        AddMjml5Components();
 
         Add(new FontHelper());
         Add(new PreviewHelper());
         Add(new StyleHelper());
         Add(new TitleHelper());
+    }
+
+    public MjmlVersion Version { get; }
+
+    private void AddMjml5Components()
+    {
+        AddFactory(() => new AccordionComponent());
+        AddFactory(() => new AccordionElementComponent());
+        AddFactory(() => new AccordionTextComponent());
+        AddFactory(() => new AccordionTitleComponent());
+        AddFactory(() => new BodyComponent());
+        AddFactory(() => new ButtonComponent());
+        AddFactory(() => new CarouselComponent());
+        AddFactory(() => new CarouselImageComponent());
+        AddFactory(() => new ColumnComponent());
+        AddFactory(() => new DividerComponent());
+        AddFactory(() => new GroupComponent());
+        AddFactory(() => new HeroComponent());
+        AddFactory(() => new ImageComponent());
+        AddFactory(() => new MsoButtonComponent());
+        AddFactory(() => new NavbarComponent());
+        AddFactory(() => new NavbarLinkComponent());
+        AddFactory(() => new SectionComponent());
+        AddFactory(() => new SocialComponent());
+        AddFactory(() => new SocialElementComponent());
+        AddFactory(() => new SpacerComponent());
+        AddFactory(() => new TableComponent());
+        AddFactory(() => new TextComponent());
+        AddFactory(() => new WrapperComponent());
     }
 
     /// <inheritdoc />

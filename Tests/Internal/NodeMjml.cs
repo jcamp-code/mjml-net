@@ -1,14 +1,18 @@
-﻿using System.Diagnostics;
+﻿using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Text.Json;
+using Mjml.Net;
 
 namespace Tests.Internal;
 
 public static class NodeMjml
 {
-    private static readonly Lazy<string> ScriptPath = new Lazy<string>(ResolveScriptPath);
+    private static readonly ConcurrentDictionary<MjmlVersion, Lazy<string>> ScriptPaths = new ConcurrentDictionary<MjmlVersion, Lazy<string>>();
 
-    public static string Compile(string templateFile)
+    public static string Compile(string templateFile, MjmlVersion version)
     {
+        var scriptPath = ScriptPaths.GetOrAdd(version, v => new Lazy<string>(() => ResolveScriptPath(v))).Value;
+
         var tempFile = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.html");
 
         try
@@ -16,7 +20,7 @@ public static class NodeMjml
             var process = new Process();
             process.StartInfo.UseShellExecute = false;
             process.StartInfo.FileName = "node";
-            process.StartInfo.ArgumentList.Add(ScriptPath.Value);
+            process.StartInfo.ArgumentList.Add(scriptPath);
             process.StartInfo.ArgumentList.Add(templateFile);
             process.StartInfo.ArgumentList.Add("-o");
             process.StartInfo.ArgumentList.Add(tempFile);
@@ -49,9 +53,10 @@ public static class NodeMjml
         }
     }
 
-    private static string ResolveScriptPath()
+    private static string ResolveScriptPath(MjmlVersion version)
     {
-        var nodeDirectory = FindNodeDirectory();
+        // Each version has its own pinned installation.
+        var nodeDirectory = FindNodeDirectory(version == MjmlVersion.Mjml6 ? "node6" : "node5");
 
         var expectedVersion = ReadJson(Path.Combine(nodeDirectory, "package.json"))
             .GetProperty("dependencies")
@@ -77,12 +82,12 @@ public static class NodeMjml
         return Path.Combine(nodeDirectory, "node_modules", "mjml", "bin", "mjml");
     }
 
-    private static string FindNodeDirectory()
+    private static string FindNodeDirectory(string name)
     {
         // The tests run from the output folder, so search upwards for the project folder.
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
         {
-            var candidate = Path.Combine(directory.FullName, "node");
+            var candidate = Path.Combine(directory.FullName, name);
 
             if (File.Exists(Path.Combine(directory.FullName, "Tests.csproj")) && File.Exists(Path.Combine(candidate, "package.json")))
             {
@@ -91,7 +96,7 @@ public static class NodeMjml
         }
 
         throw new InvalidOperationException(
-            $"Cannot find 'Tests/node/package.json' above '{AppContext.BaseDirectory}'.");
+            $"Cannot find 'Tests/{name}/package.json' above '{AppContext.BaseDirectory}'.");
     }
 
     private static JsonElement ReadJson(string path)

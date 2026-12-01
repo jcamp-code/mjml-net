@@ -28,6 +28,7 @@ public sealed partial class MjmlRenderContext : IMjmlReader
         // Reuse the context and therefore do not set them over the constructor.
         context.Options = mjmlOptions;
         context.Async = isAsync;
+        context.Version = mjmlRenderer.Version;
 
         validationContext.Options = mjmlOptions;
     }
