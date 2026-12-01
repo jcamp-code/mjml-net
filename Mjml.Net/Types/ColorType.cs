@@ -161,9 +161,9 @@ public sealed partial class ColorType : IType
 
     private sealed class Comparer : IEqualityComparer<ReadOnlyMemory<char>>
     {
-        public bool Equals(ReadOnlyMemory<char> lhs, ReadOnlyMemory<char> rhs)
+        public bool Equals(ReadOnlyMemory<char> x, ReadOnlyMemory<char> y)
         {
-            return lhs.Span.Equals(rhs.Span, StringComparison.OrdinalIgnoreCase);
+            return x.Span.Equals(y.Span, StringComparison.OrdinalIgnoreCase);
         }
 
         public int GetHashCode([DisallowNull] ReadOnlyMemory<char> obj)
@@ -172,7 +172,6 @@ public sealed partial class ColorType : IType
         }
     }
 
-#if NET7_0_OR_GREATER
     private static readonly Regex Rgba = RgbaFactory();
     private static readonly Regex Rgb = RgbFactory();
     private static readonly Regex Hex = HexFactory();
@@ -185,15 +184,9 @@ public sealed partial class ColorType : IType
 
     [GeneratedRegex("^#([0-9a-fA-F]{3}){1,2}?$", RegexOptions.ExplicitCapture | RegexOptions.Compiled)]
     private static partial Regex HexFactory();
-#else
-    private static readonly Regex Rgba = new Regex(@"^rgba\(\d{1,3},\s?\d{1,3},\s?\d{1,3},\s?\d(\.\d{1,3})?\)?$", RegexOptions.Compiled | RegexOptions.ExplicitCapture);
-    private static readonly Regex Rgb = new Regex(@"^rgb\(\d{1,3},\s?\d{1,3},\s?\d{1,3}\)?$", RegexOptions.Compiled | RegexOptions.ExplicitCapture);
-    private static readonly Regex Hex = new Regex(@"^#([0-9a-fA-F]{3}){1,2}?$", RegexOptions.Compiled | RegexOptions.ExplicitCapture);
-#endif
 
     public bool Validate(string value, ref ValidationContext context)
     {
-#if NET7_0_OR_GREATER
         var trimmed = value.AsMemory().Trim();
 
         if (Colors.Contains(trimmed))
@@ -202,16 +195,6 @@ public sealed partial class ColorType : IType
         }
 
         return Rgba.IsMatch(trimmed.Span) || Rgb.IsMatch(trimmed.Span) || Hex.IsMatch(trimmed.Span);
-#else
-        var trimmed = value.Trim();
-
-        if (Colors.Contains(trimmed.AsMemory()))
-        {
-            return true;
-        }
-
-        return Rgba.IsMatch(trimmed) || Rgb.IsMatch(trimmed) || Hex.IsMatch(trimmed);
-#endif
     }
 
     public string Coerce(string value)

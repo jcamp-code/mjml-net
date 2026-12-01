@@ -8,9 +8,9 @@ public static class BenchmarkComparison
 {
     public const string Marker = "<!-- mjml-net-benchmark -->";
 
-    private sealed record Result(string Method, double MeanNanoseconds, double ErrorNanoseconds, long AllocatedBytes);
+    private sealed record Result(string Method, double MeanNanoseconds, double ErrorNanoseconds, long AllocatedBytes, bool Failed);
 
-    public static void Write(string baseFile, string headFile, string outputFile)
+    public static bool Write(string baseFile, string headFile, string outputFile)
     {
         var baseResults = Read(baseFile).ToDictionary(x => x.Method, StringComparer.Ordinal);
         var headResults = Read(headFile);
@@ -26,7 +26,19 @@ public static class BenchmarkComparison
 
         foreach (var head in headResults)
         {
-            if (!baseResults.TryGetValue(head.Method, out var baseResult))
+            baseResults.TryGetValue(head.Method, out var baseResult);
+
+            // BenchmarkDotNet writes no statistics for a benchmark that threw.
+            if (head.Failed || baseResult?.Failed == true)
+            {
+                var baseTime = baseResult == null ? "–" : baseResult.Failed ? "failed" : FormatTime(baseResult);
+                var headTime = head.Failed ? "failed" : FormatTime(head);
+
+                sb.AppendLine(CultureInfo.InvariantCulture, $"| {head.Method} | {baseTime} | {headTime} | – | – | – | – |");
+                continue;
+            }
+
+            if (baseResult == null)
             {
                 sb.AppendLine(CultureInfo.InvariantCulture, $"| {head.Method} | – | {FormatTime(head)} | – | – | {FormatBytes(head.AllocatedBytes)} | – |");
                 continue;
@@ -36,10 +48,20 @@ public static class BenchmarkComparison
                 $"| {head.Method} | {FormatTime(baseResult)} | {FormatTime(head)} | {FormatChange(baseResult.MeanNanoseconds, head.MeanNanoseconds)} | {FormatBytes(baseResult.AllocatedBytes)} | {FormatBytes(head.AllocatedBytes)} | {FormatChange(baseResult.AllocatedBytes, head.AllocatedBytes)} |");
         }
 
+        var failed = headResults.Concat(baseResults.Values).Where(x => x.Failed).Select(x => x.Method).Distinct(StringComparer.Ordinal).ToList();
+
         sb.AppendLine();
         sb.AppendLine("Measured on a shared GitHub runner, so time differences of up to ~10% can be noise. Allocations are stable.");
 
+        if (failed.Count > 0)
+        {
+            sb.AppendLine();
+            sb.AppendLine(CultureInfo.InvariantCulture, $"**Failed to run:** {string.Join(", ", failed)}. See the benchmark logs of this job for the exception.");
+        }
+
         File.WriteAllText(outputFile, sb.ToString());
+
+        return failed.Count == 0;
     }
 
     private static List<Result> Read(string file)
@@ -50,13 +72,21 @@ public static class BenchmarkComparison
 
         foreach (var benchmark in document.RootElement.GetProperty("Benchmarks").EnumerateArray())
         {
+            var method = benchmark.GetProperty("Method").GetString()!;
             var statistics = benchmark.GetProperty("Statistics");
 
+            if (statistics.ValueKind != JsonValueKind.Object)
+            {
+                results.Add(new Result(method, 0, 0, 0, true));
+                continue;
+            }
+
             results.Add(new Result(
-                benchmark.GetProperty("Method").GetString()!,
+                method,
                 statistics.GetProperty("Mean").GetDouble(),
                 statistics.GetProperty("StandardError").GetDouble(),
-                benchmark.GetProperty("Memory").GetProperty("BytesAllocatedPerOperation").GetInt64()));
+                benchmark.GetProperty("Memory").GetProperty("BytesAllocatedPerOperation").GetInt64(),
+                false));
         }
 
         return results;

@@ -17,18 +17,18 @@ jobs:
 
     steps:
     - name: checkout pull request
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         path: head
 
     - name: checkout base branch
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         ref: ${{ github.event.pull_request.base.sha }}
         path: base
 
     - name: setup dotnet
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
 
@@ -45,17 +45,21 @@ jobs:
         cp -r head/Mjml.Net.Benchmark/bin/Release/net10.0 out/head
         cd out/head && dotnet Mjml.Net.Benchmark.dll --ci $GITHUB_WORKSPACE/results/head
 
+    # A benchmark that failed to run is listed in the comparison and fails this step after the summary is written.
     - name: compare
       run: |
+        status=0
         dotnet out/head/Mjml.Net.Benchmark.dll --compare \
           results/base/results/Mjml.Net.Benchmarking.CiBenchmarks-report-full.json \
           results/head/results/Mjml.Net.Benchmarking.CiBenchmarks-report-full.json \
-          results/comparison.md
-        cat results/comparison.md >> $GITHUB_STEP_SUMMARY
+          results/comparison.md || status=$?
+        if [ -f results/comparison.md ]; then cat results/comparison.md >> $GITHUB_STEP_SUMMARY; fi
+        exit $status
 
     # Pull requests from forks only get a read-only token, the results are still in the job summary.
     - name: comment
-      uses: actions/github-script@v7
+      if: ${{ !cancelled() && hashFiles('results/comparison.md') != '' }}
+      uses: actions/github-script@v9
       continue-on-error: true
       with:
         script: |

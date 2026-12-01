@@ -68,6 +68,12 @@ public sealed class InlineCssPostProcessor : IAngleSharpPostProcessor
 
         foreach (var rule in styles)
         {
+            // AngleSharp.Css has no selector text for rules with an invalid selector.
+            if (string.IsNullOrEmpty(rule.SelectorText))
+            {
+                continue;
+            }
+
             IHtmlCollection<IElement> elements;
             try
             {
