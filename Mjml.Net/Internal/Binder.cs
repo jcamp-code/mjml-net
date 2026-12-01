@@ -11,6 +11,9 @@ internal sealed class Binder : IBinder
     private bool isResolved;
     private Action<string, string?>? addInheritingAttribute;
 
+    // Where the own attributes of the element start in the list of the context, 0 if it has none. Only used by MJML 6.
+    private int ownStart;
+
     public bool InheritedOnly { get; set; }
 
     public string[] ClassNames
@@ -64,6 +67,7 @@ internal sealed class Binder : IBinder
         elementName = null!;
         elementParent = null!;
         isResolved = false;
+        ownStart = 0;
     }
 
     public void SetAttribute(string name, string value)
@@ -73,13 +77,13 @@ internal sealed class Binder : IBinder
         // Only MJML 6 needs to know which attributes are set on the element itself.
         if (context.Version == MjmlVersion.Mjml6)
         {
-            context.AddOwnAttribute(this, name);
+            ownStart = context.AddOwnAttribute(ownStart, name);
         }
     }
 
     public bool IsOwnAttribute(string name)
     {
-        return context.IsOwnAttribute(this, name);
+        return context.IsOwnAttribute(ownStart, name);
     }
 
     public bool IsExplicitAttribute(string name)
