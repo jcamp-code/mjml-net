@@ -14,6 +14,9 @@ public class CiBenchmarks
     private static readonly MjmlOptions WithValidator = new MjmlOptions { Beautify = true, Validator = SoftValidator.Instance };
     private static readonly MjmlOptions WithPostProcessors = new MjmlOptions { Beautify = true, PostProcessors = [AngleSharpPostProcessor.Default] };
     private readonly MjmlRenderer MjmlRenderer = new();
+#if MJML6
+    private readonly MjmlRenderer Mjml6Renderer = new(MjmlVersion.Mjml6);
+#endif
     private string[] templates = [];
     private string mjClassTemplate = string.Empty;
 
@@ -84,4 +87,52 @@ public class CiBenchmarks
 
         return length;
     }
+#if MJML6
+
+    // The same templates and options in MJML 6 mode.
+    [Benchmark]
+    public int Render_Templates_Mjml6()
+    {
+        var length = 0;
+
+        foreach (var template in templates)
+        {
+            length += Mjml6Renderer.Render(template, Default).Html.Length;
+        }
+
+        return length;
+    }
+
+    [Benchmark]
+    public int Render_MjClass_Mjml6()
+    {
+        return Mjml6Renderer.Render(mjClassTemplate, Default).Html.Length;
+    }
+
+    [Benchmark]
+    public int Render_Templates_Validator_Mjml6()
+    {
+        var length = 0;
+
+        foreach (var template in templates)
+        {
+            length += Mjml6Renderer.Render(template, WithValidator).Html.Length;
+        }
+
+        return length;
+    }
+
+    [Benchmark]
+    public async Task<int> Render_Templates_PostProcessors_Mjml6()
+    {
+        var length = 0;
+
+        foreach (var template in templates)
+        {
+            length += (await Mjml6Renderer.RenderAsync(template, WithPostProcessors)).Html.Length;
+        }
+
+        return length;
+    }
+#endif
 }
