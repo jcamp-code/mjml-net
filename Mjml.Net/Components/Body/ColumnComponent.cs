@@ -88,8 +88,14 @@ public partial class ColumnComponent : BodyComponentBase
 
     public (double Value, Unit Unit, string WidthString, double InnerWidth) CurrentWidth;
 
+    private double containerWidth;
+    private int nonRawSiblings;
+
     public override void Measure(GlobalContext context, double parentWidth, int numSiblings, int numNonRawSiblings)
     {
+        containerWidth = parentWidth;
+        nonRawSiblings = numNonRawSiblings;
+
         var widthValue = 0d;
         var widthUnit = Unit.Pixels;
         var widthString = string.Empty;
@@ -163,7 +169,18 @@ public partial class ColumnComponent : BodyComponentBase
             return "100%";
         }
 
-        return CurrentWidth.WidthString;
+        // MJML truncates the default width and converts pixels to a percentage of the container.
+        if (Width == null)
+        {
+            return FormattableString.Invariant($"{(int)(100d / Math.Max(1, nonRawSiblings))}%");
+        }
+
+        if (CurrentWidth.Unit == Unit.Percent)
+        {
+            return Width;
+        }
+
+        return FormattableString.Invariant($"{CurrentWidth.Value / (int)containerWidth * 100}%");
     }
 
     private void RenderColumn(IHtmlRenderer renderer, GlobalContext context)
@@ -282,7 +299,10 @@ public partial class ColumnComponent : BodyComponentBase
             className = FormattableString.Invariant($"mj-column-px-{widthValue}");
         }
 
-        context.SetGlobalData(className, MediaQuery.Width(className, CurrentWidth.WidthString));
+        // Pixel widths are truncated to integers, like the class name.
+        var width = CurrentWidth.Unit == Unit.Percent ? CurrentWidth.WidthString : FormattableString.Invariant($"{CurrentWidth.Value}px");
+
+        context.SetGlobalData(className, MediaQuery.Width(className, width));
 
         return className;
     }
