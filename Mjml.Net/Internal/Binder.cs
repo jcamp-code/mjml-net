@@ -3,8 +3,6 @@
 internal sealed class Binder : IBinder
 {
     private readonly Dictionary<string, string> attributes = [];
-    private HashSet<string>? ownAttributes;
-    private bool trackOwnAttributes;
     private GlobalContext context;
     private IComponent? elementParent;
     private InnerTextOrHtml? currentText;
@@ -51,7 +49,6 @@ internal sealed class Binder : IBinder
     public Binder Setup(GlobalContext newContext, IComponent? newParent, string? newElementName = null)
     {
         context = newContext;
-        trackOwnAttributes = newContext.Version == MjmlVersion.Mjml6;
         elementName = newElementName!;
         elementParent = newParent;
         return this;
@@ -60,8 +57,6 @@ internal sealed class Binder : IBinder
     public void Clear()
     {
         attributes.Clear();
-        ownAttributes?.Clear();
-        trackOwnAttributes = false;
         InheritedOnly = false;
         context = null!;
         currentClasses = null;
@@ -76,15 +71,15 @@ internal sealed class Binder : IBinder
         attributes[name] = value;
 
         // Only MJML 6 needs to know which attributes are set on the element itself.
-        if (trackOwnAttributes)
+        if (context.Version == MjmlVersion.Mjml6)
         {
-            (ownAttributes ??= []).Add(name);
+            context.AddOwnAttribute(this, name);
         }
     }
 
     public bool IsOwnAttribute(string name)
     {
-        return ownAttributes?.Contains(name) == true;
+        return context.IsOwnAttribute(this, name);
     }
 
     public bool IsExplicitAttribute(string name)
@@ -141,13 +136,10 @@ internal sealed class Binder : IBinder
         var classNames = ClassNames;
 
         // The own attributes are already in the dictionary. Add the other sources from the highest to the lowest precedence.
-        // Binders are pooled, so the callback is only created once per binder.
-        addInheritingAttribute ??= AddInheritingAttribute;
-
         // Elements that are created by their parent only get the attributes of the parent, like in MJML 6.
         if (InheritedOnly)
         {
-            elementParent?.AddInheritingAttributes(addInheritingAttribute);
+            AddParentAttributes();
             return;
         }
 
@@ -156,7 +148,7 @@ internal sealed class Binder : IBinder
 
         if (!inheritLate)
         {
-            elementParent?.AddInheritingAttributes(addInheritingAttribute);
+            AddParentAttributes();
         }
 
         if (context.AttributesByClass.Count > 0)
@@ -183,10 +175,16 @@ internal sealed class Binder : IBinder
 
         if (inheritLate)
         {
-            elementParent?.AddInheritingAttributes(addInheritingAttribute);
+            AddParentAttributes();
         }
 
         AddAll(context.GetTypeAttributes(Constants.All));
+    }
+
+    private void AddParentAttributes()
+    {
+        // Binders are pooled, so the callback is only created once per binder, and only when there is a parent.
+        elementParent?.AddInheritingAttributes(addInheritingAttribute ??= AddInheritingAttribute);
     }
 
     private void AddInheritingAttribute(string name, string? value)

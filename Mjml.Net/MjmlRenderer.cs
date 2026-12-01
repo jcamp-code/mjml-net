@@ -34,7 +34,6 @@ public sealed partial class MjmlRenderer : IMjmlRenderer
         Version = version;
 
         // Use direct factories, because new T() in a generic method uses Activator.CreateInstance.
-        AddFactory(() => new AttributesComponent());
         AddFactory(() => new BreakpointComponent());
         AddFactory(() => new FontComponent());
         AddFactory(() => new HeadComponent());
@@ -62,6 +61,7 @@ public sealed partial class MjmlRenderer : IMjmlRenderer
 
     private void AddMjml5Components()
     {
+        AddFactory(() => new AttributesComponent());
         AddFactory(() => new PreviewComponent());
         AddFactory(() => new RootComponent());
         AddFactory(() => new AccordionComponent());
@@ -91,6 +91,7 @@ public sealed partial class MjmlRenderer : IMjmlRenderer
 
     private void AddMjml6Components()
     {
+        AddFactory(() => new Mjml6.AttributesComponent());
         AddFactory(() => new Mjml6.PreviewComponent());
         AddFactory(() => new Mjml6.RootComponent());
         AddFactory(() => new Mjml6.AccordionComponent());

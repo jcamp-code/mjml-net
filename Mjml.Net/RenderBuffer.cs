@@ -4,17 +4,16 @@
 
 namespace Mjml.Net;
 
-internal sealed class RenderBuffer(bool beautify, bool mjml6 = false, bool supportOutlookClassic = true) : IBuffer
+internal class RenderBuffer(bool beautify) : IBuffer
 {
-    private StringBuilder sb = DefaultPools.StringBuilders.Get() ?? new();
-    private StringBuilder? suppressed;
+    private protected StringBuilder sb = DefaultPools.StringBuilders.Get() ?? new();
     private bool elementSelfClosed;
     private bool elementStarted;
     private int numClasses;
     private int numStyles;
     private int indent;
-    private string? pendingConditionalStart;
-    private string? pendingConditionalEnd;
+    private protected string? pendingConditionalStart;
+    private protected string? pendingConditionalEnd;
 
     public bool IsEmpty => sb == null || sb.Length == 0;
 
@@ -328,30 +327,11 @@ internal sealed class RenderBuffer(bool beautify, bool mjml6 = false, bool suppo
         }
     }
 
-    public void StartConditional(string content)
+    public virtual void StartConditional(string content)
     {
         FlushElement();
 
-        if (!supportOutlookClassic)
-        {
-            StartWithoutOutlook(content);
-            return;
-        }
-
-        if (mjml6)
-        {
-            // Like MJML 6, merge an Outlook block with the previous one, but never across the end of a negated block.
-            if (pendingConditionalEnd == "<![endif]-->" && content == "<!--[if mso]>")
-            {
-                pendingConditionalEnd = null;
-            }
-            else
-            {
-                FlushConditionalEnd();
-                pendingConditionalStart = content;
-            }
-        }
-        else if (pendingConditionalEnd != null)
+        if (pendingConditionalEnd != null)
         {
             pendingConditionalEnd = null;
         }
@@ -361,41 +341,13 @@ internal sealed class RenderBuffer(bool beautify, bool mjml6 = false, bool suppo
         }
     }
 
-    public void EndConditional(string content)
+    public virtual void EndConditional(string content)
     {
         FlushElement();
-
-        if (!supportOutlookClassic)
-        {
-            EndWithoutOutlook();
-            return;
-        }
-
         pendingConditionalEnd = content;
     }
 
-    private void StartWithoutOutlook(string content)
-    {
-        // Without Outlook, MJML 6 removes the Outlook blocks and keeps the content of the negated blocks without the comments.
-        if (content.StartsWith("<!--[if mso", StringComparison.Ordinal) && suppressed == null)
-        {
-            suppressed = sb;
-            sb = DefaultPools.StringBuilders.Get();
-        }
-    }
-
-    private void EndWithoutOutlook()
-    {
-        if (suppressed != null)
-        {
-            DefaultPools.StringBuilders.Return(sb);
-
-            sb = suppressed;
-            suppressed = null;
-        }
-    }
-
-    private void FlushElement()
+    private protected void FlushElement()
     {
         if (!elementStarted)
         {
@@ -424,7 +376,7 @@ internal sealed class RenderBuffer(bool beautify, bool mjml6 = false, bool suppo
         elementSelfClosed = false;
     }
 
-    private void FlushConditionalEnd()
+    private protected void FlushConditionalEnd()
     {
         if (pendingConditionalEnd != null)
         {

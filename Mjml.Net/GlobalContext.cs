@@ -1,4 +1,6 @@
-﻿namespace Mjml.Net;
+﻿using Mjml.Net.Internal;
+
+namespace Mjml.Net;
 
 public record struct AttributeKey(string ClassOrType, string Name);
 
@@ -14,6 +16,10 @@ public sealed class GlobalContext
     private readonly Dictionary<(string ParentClass, string Type), Dictionary<string, string>> attributesByParentClassAndType = [];
     private IFileLoader? fileLoader;
     private string? breakpoint;
+
+    // The attributes that are set on the elements themselves, which only MJML 6 needs. Created on first use, so that
+    // MJML 5 pays nothing for it.
+    private HashSet<(Binder Binder, string Name)>? ownAttributes;
 
     public Dictionary<(Type Type, object Identifier), GlobalData> GlobalData { get; } = [];
 
@@ -38,7 +44,6 @@ public sealed class GlobalContext
     public bool ForceOwaDesktop { get; set; }
 
     internal HashSet<string> FontFamilies { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
     public string Breakpoint
     {
         get => breakpoint ?? Options?.Breakpoint ?? "480px";
@@ -60,6 +65,7 @@ public sealed class GlobalContext
         SupportOutlookClassic = true;
         ForceOwaDesktop = false;
         FontFamilies.Clear();
+        ownAttributes?.Clear();
         Version = MjmlVersion.Mjml5;
         attributesByClass.Clear();
         attributesByName.Clear();
@@ -100,6 +106,16 @@ public sealed class GlobalContext
 
         // Also index the attributes by type, so that binding can iterate over the attributes of an element type.
         GetOrAddAttributes(attributesByType, type)[name] = value;
+    }
+
+    internal void AddOwnAttribute(Binder binder, string name)
+    {
+        (ownAttributes ??= []).Add((binder, name));
+    }
+
+    internal bool IsOwnAttribute(Binder binder, string name)
+    {
+        return ownAttributes?.Contains((binder, name)) == true;
     }
 
     internal Dictionary<string, string>? GetTypeAttributes(string type)

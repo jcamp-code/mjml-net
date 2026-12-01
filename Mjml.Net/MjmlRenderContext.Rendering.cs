@@ -26,7 +26,9 @@ public sealed partial class MjmlRenderContext : IHtmlRenderer, IHtmlAttrRenderer
 
     public void StartBuffer()
     {
-        buffers.Push(new RenderBuffer(mjmlOptions.Beautify, context.Version == MjmlVersion.Mjml6, context.SupportOutlookClassic));
+        buffers.Push(context.Version == MjmlVersion.Mjml6
+            ? new Mjml6RenderBuffer(mjmlOptions.Beautify, context.SupportOutlookClassic)
+            : new RenderBuffer(mjmlOptions.Beautify));
     }
 
     public IBuffer EndBuffer()

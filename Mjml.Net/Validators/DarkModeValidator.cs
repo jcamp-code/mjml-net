@@ -1,4 +1,4 @@
-﻿using Mjml.Net.Components.Head;
+﻿using Mjml.Net.Components.Mjml6;
 
 namespace Mjml.Net.Validators;
 
