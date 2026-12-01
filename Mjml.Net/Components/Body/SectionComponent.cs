@@ -44,7 +44,7 @@ public partial class SectionComponent : BodyComponentBase
     [Bind("border-left")]
     public string? BorderLeft;
 
-    [Bind("border-radius", BindType.PixelsOrPercent)]
+    [Bind("border-radius")]
     public string? BorderRadius;
 
     [Bind("border-right")]

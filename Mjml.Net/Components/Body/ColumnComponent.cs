@@ -29,7 +29,7 @@ public partial class ColumnComponent : BodyComponentBase
     [Bind("border-left")]
     public string? BorderLeft;
 
-    [Bind("border-radius", BindType.FourPixelsOrPercent)]
+    [Bind("border-radius")]
     public string? BorderRadius;
 
     [Bind("border-right")]
@@ -53,7 +53,7 @@ public partial class ColumnComponent : BodyComponentBase
     [Bind("inner-border-left")]
     public string? InnerBorderLeft;
 
-    [Bind("inner-border-radius", BindType.FourPixelsOrPercent)]
+    [Bind("inner-border-radius")]
     public string? InnerBorderRadius;
 
     [Bind("inner-border-right")]

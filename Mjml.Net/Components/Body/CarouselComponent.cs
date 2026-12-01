@@ -18,7 +18,7 @@ public partial class CarouselComponent : BodyComponentBase
     [Bind("align", BindType.Align)]
     public string Align = "center";
 
-    [Bind("border-radius", BindType.PixelsOrPercent)]
+    [Bind("border-radius")]
     public string BorderRadius = "6px";
 
     [Bind("container-background-color", BindType.Color)]
@@ -51,7 +51,7 @@ public partial class CarouselComponent : BodyComponentBase
     [Bind("tb-border", BindType.String)]
     public string TbBorder = "2px solid transparent";
 
-    [Bind("tb-border-radius", BindType.PixelsOrPercent)]
+    [Bind("tb-border-radius")]
     public string TbBorderRadius = "6px";
 
     [Bind("tb-hover-border-color", BindType.Color)]

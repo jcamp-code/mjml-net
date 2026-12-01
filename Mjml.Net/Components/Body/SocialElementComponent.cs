@@ -25,7 +25,7 @@ public partial class SocialElementComponent : BodyComponentBase
     [Bind("border")]
     public string Border = "0";
 
-    [Bind("border-radius", BindType.PixelsOrPercent)]
+    [Bind("border-radius")]
     public string BorderRadius = "3px";
 
     [Bind("color", BindType.Color)]
