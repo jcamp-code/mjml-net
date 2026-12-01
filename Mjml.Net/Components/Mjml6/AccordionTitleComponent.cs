@@ -5,6 +5,8 @@ namespace Mjml.Net.Components.Mjml6;
 
 public partial class AccordionTitleComponent : BodyComponentBase
 {
+    private string? colorDarkClass;
+
     private static readonly AllowedParents Parents =
     [
         "mj-accordion-element"
@@ -19,11 +21,17 @@ public partial class AccordionTitleComponent : BodyComponentBase
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
 
+    [Bind("background-color--dark", BindType.Color)]
+    public string? BackgroundColorDark;
+
     [Bind("border", BindType.String)]
     public string? Border;
 
     [Bind("color", BindType.Color)]
     public string? Color;
+
+    [Bind("color--dark", BindType.Color)]
+    public string? ColorDark;
 
     [Bind("font-family", BindType.String)]
     public string? FontFamily;
@@ -78,12 +86,24 @@ public partial class AccordionTitleComponent : BodyComponentBase
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        // The background and the inherited border are both on the table, so they share one class.
+        var tableDarkClass = Modifiers.Dark(context,
+        [
+            new ModifierDeclaration("background-color", BackgroundColorDark),
+            new ModifierDeclaration("border-bottom-color", GetAttribute("border-color--dark"))
+        ]);
+
+        colorDarkClass = Modifiers.Dark(context, "color", ColorDark);
+
+        Modifiers.EmitDark(context);
+
         renderer.StartElement("div")
             .Class("mj-accordion-title");
 
         renderer.StartElement("table") // Style table
             .Attr("cellspacing", "0")
             .Attr("cellpadding", "0")
+            .Class(tableDarkClass)
             .Style("width", "100%")
             .Style("background-color", BackgroundColor)
             .StyleIf("border-bottom", AccordionComponent.HasBorder(Border), Border);
@@ -110,6 +130,7 @@ public partial class AccordionTitleComponent : BodyComponentBase
     {
         renderer.StartElement("td") // Style td
             .Class(CssClass)
+            .Class(colorDarkClass)
             .Style("width", "100%")
             .Style("color", Color)
             .Style("font-size", FontSize)
@@ -135,25 +156,37 @@ public partial class AccordionTitleComponent : BodyComponentBase
                 .Style("padding", "16px")
                 .Style("vertical-align", IconAlign);
 
-            renderer.StartElement("img", true) // Style img
-                .Attr("src", IconWrappedUrl)
-                .Attr("alt", IconWrappedAlt)
-                .Class("mj-accordion-more")
-                .Style("display", "none")
-                .Style("height", IconHeight)
-                .Style("width", IconWidth);
-
-            renderer.StartElement("img", true) // Style img
-                .Attr("src", IconUnwrappedUrl)
-                .Attr("alt", IconUnwrappedAlt)
-                .Class("mj-accordion-less")
-                .Style("display", "none")
-                .Style("height", IconHeight)
-                .Style("width", IconWidth);
+            // The dark icons come from the element, so they cannot be set on the title.
+            RenderIcon(renderer, IconWrappedUrl, IconWrappedAlt, Parent?.GetAttribute("icon-wrapped-url--dark"), "mj-accordion-more");
+            RenderIcon(renderer, IconUnwrappedUrl, IconUnwrappedAlt, Parent?.GetAttribute("icon-unwrapped-url--dark"), "mj-accordion-less");
 
             renderer.EndElement("td");
         }
 
         renderer.EndConditional("<!--<![endif]-->");
+    }
+
+    private void RenderIcon(IHtmlRenderer renderer, string? src, string? alt, string? darkSrc, string toggleClass)
+    {
+        if (darkSrc != null)
+        {
+            renderer.StartElement("picture");
+            renderer.StartElement("source", true)
+                .Attr("srcset", darkSrc)
+                .Attr("media", "(prefers-color-scheme: dark)");
+        }
+
+        renderer.StartElement("img", true) // Style img
+            .Attr("src", src)
+            .Attr("alt", alt)
+            .Class(toggleClass)
+            .Style("display", "none")
+            .Style("height", IconHeight)
+            .Style("width", IconWidth);
+
+        if (darkSrc != null)
+        {
+            renderer.EndElement("picture");
+        }
     }
 }

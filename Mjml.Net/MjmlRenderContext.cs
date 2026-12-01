@@ -31,6 +31,7 @@ public sealed partial class MjmlRenderContext : IMjmlReader
         context.Version = mjmlRenderer.Version;
 
         validationContext.Options = mjmlOptions;
+        validationContext.Renderer = mjmlRenderer;
     }
 
     internal void Clear()
@@ -38,6 +39,7 @@ public sealed partial class MjmlRenderContext : IMjmlReader
         context.Clear();
         mjmlOptions = null!;
         mjmlRenderer = null!;
+        validationContext.Renderer = null;
         errors.Clear();
         hasAddedClosingError = false;
         currentFile = null;

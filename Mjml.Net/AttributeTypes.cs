@@ -16,6 +16,8 @@ public static class AttributeTypes
 
     public static readonly IType LeftRight = new EnumType(false, "left", "right");
 
+    public static readonly IType Outlook = new EnumType(false, "outlook");
+
     public static readonly IType IncludeType = new EnumType(true, "mjml", "html", "css");
 
     public static readonly IType Inline = new EnumType(true, "inline");

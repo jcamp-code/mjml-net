@@ -19,6 +19,9 @@ public partial class NavbarLinkComponent : BodyComponentBase
     [Bind("color", BindType.Color)]
     public string Color = "#000000";
 
+    [Bind("color--dark", BindType.Color)]
+    public string? ColorDark;
+
     [Bind("font-family", BindType.String)]
     public string FontFamily = "Ubuntu, sans-serif";
 
@@ -78,6 +81,10 @@ public partial class NavbarLinkComponent : BodyComponentBase
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        var colorDarkClass = Modifiers.Dark(context, "color", ColorDark);
+
+        Modifiers.EmitDark(context);
+
         var link = Href;
 
         if (NavbarBaseUrl != null)
@@ -102,7 +109,7 @@ public partial class NavbarLinkComponent : BodyComponentBase
             .Attr("name", Name)
             .Attr("rel", Rel)
             .Attr("target", Target)
-            .Class("mj-link").Class(CssClass)
+            .Class("mj-link").Class(CssClass).Class(colorDarkClass)
             .Style("color", Color)
             .Style("display", "inline-block")
             .Style("font-family", FontFamily)

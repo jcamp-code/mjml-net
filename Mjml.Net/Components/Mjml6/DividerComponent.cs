@@ -3,8 +3,12 @@
 
 namespace Mjml.Net.Components.Mjml6;
 
-public partial class DividerComponent : BodyComponentBase
+public partial class DividerComponent : BodyComponentBase, IContainerClasses
 {
+    private bool hasModifierClasses;
+    private string? containerDarkClass;
+    private string? borderDarkClass;
+
     private static readonly AllowedParents Parents =
     [
         "mj-column",
@@ -24,6 +28,9 @@ public partial class DividerComponent : BodyComponentBase
     [Bind("border-color", BindType.Color)]
     public string BorderColor = "#000000";
 
+    [Bind("border-color--dark", BindType.Color)]
+    public string? BorderColorDark;
+
     [Bind("border-style")]
     public string BorderStyle = "solid";
 
@@ -32,6 +39,9 @@ public partial class DividerComponent : BodyComponentBase
 
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
+
+    [Bind("container-background-color--dark", BindType.Color)]
+    public string? ContainerBackgroundColorDark;
 
     [Bind("container-border-radius")]
     public string? ContainerBorderRadius;
@@ -54,8 +64,32 @@ public partial class DividerComponent : BodyComponentBase
     [Bind("width", BindType.PixelsOrPercent)]
     public string Width = "100%";
 
+    public IHtmlClassRenderer RenderContainerClasses(IHtmlClassRenderer element, GlobalContext context)
+    {
+        RegisterModifierClasses(context);
+
+        return element.Class(CssClass).Class(containerDarkClass);
+    }
+
+    private void RegisterModifierClasses(GlobalContext context)
+    {
+        if (hasModifierClasses)
+        {
+            return;
+        }
+
+        hasModifierClasses = true;
+
+        containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
+        borderDarkClass = Modifiers.Dark(context, "border-top-color", BorderColorDark);
+
+        Modifiers.EmitDark(context);
+    }
+
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        RegisterModifierClasses(context);
+
         var borderSetting = FormattableString.Invariant($"{BorderStyle} {BorderWidth} {BorderColor}");
 
         var margin = GetMargin(Align);
@@ -65,6 +99,7 @@ public partial class DividerComponent : BodyComponentBase
         {
             renderer.StartElement("hr", true)
                 .Attr("aria-hidden", AriaHidden == "true" ? "true" : null)
+                .Class(borderDarkClass)
                 .Style("border", "0")
                 .Style("border-top", borderSetting)
                 .Style("background", "0")
@@ -83,6 +118,7 @@ public partial class DividerComponent : BodyComponentBase
             .Attr("cellspacing", "0")
             .Attr("role", "none")
             .Attr("width", Width.EndsWith("px", StringComparison.Ordinal) ? Width[..^2] : Width)
+            .Class(borderDarkClass)
             .Style("border-top", borderSetting)
             .Style("margin", margin)
             .Style("width", Width)

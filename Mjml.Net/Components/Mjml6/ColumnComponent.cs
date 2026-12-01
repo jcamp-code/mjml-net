@@ -27,8 +27,26 @@ public partial class ColumnComponent : BodyComponentBase
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
 
+    [Bind("background-color--dark", BindType.Color)]
+    public string? BackgroundColorDark;
+
     [Bind("border")]
     public string? Border;
+
+    [Bind("border-color--dark", BindType.Color)]
+    public string? BorderColorDark;
+
+    [Bind("border-bottom-color--dark", BindType.Color)]
+    public string? BorderBottomColorDark;
+
+    [Bind("border-left-color--dark", BindType.Color)]
+    public string? BorderLeftColorDark;
+
+    [Bind("border-right-color--dark", BindType.Color)]
+    public string? BorderRightColorDark;
+
+    [Bind("border-top-color--dark", BindType.Color)]
+    public string? BorderTopColorDark;
 
     [Bind("border-bottom")]
     public string? BorderBottom;
@@ -51,8 +69,26 @@ public partial class ColumnComponent : BodyComponentBase
     [Bind("inner-background-color", BindType.Color)]
     public string? InnerBackgroundColor;
 
+    [Bind("inner-background-color--dark", BindType.Color)]
+    public string? InnerBackgroundColorDark;
+
     [Bind("inner-border")]
     public string? InnerBorder;
+
+    [Bind("inner-border-color--dark", BindType.Color)]
+    public string? InnerBorderColorDark;
+
+    [Bind("inner-border-bottom-color--dark", BindType.Color)]
+    public string? InnerBorderBottomColorDark;
+
+    [Bind("inner-border-left-color--dark", BindType.Color)]
+    public string? InnerBorderLeftColorDark;
+
+    [Bind("inner-border-right-color--dark", BindType.Color)]
+    public string? InnerBorderRightColorDark;
+
+    [Bind("inner-border-top-color--dark", BindType.Color)]
+    public string? InnerBorderTopColorDark;
 
     [Bind("inner-border-bottom")]
     public string? InnerBorderBottom;
@@ -99,6 +135,8 @@ public partial class ColumnComponent : BodyComponentBase
     public (double Value, Unit Unit, string WidthString, double InnerWidth) CurrentWidth;
 
     private double containerWidth;
+    private string? outerDarkClass;
+    private string? innerDarkClass;
     private int nonRawSiblings;
 
     public override void Measure(GlobalContext context, double parentWidth, int numSiblings, int numNonRawSiblings)
@@ -161,6 +199,9 @@ public partial class ColumnComponent : BodyComponentBase
             .Style("width", GetWidth()) // Overriden by mj-column-per-*
             .Style("padding", GetMobileGutterPadding());
 
+        // Like MJML, the dark classes are registered after the responsive classes and before the children.
+        RegisterDarkClasses(context);
+
         if (HasGutter())
         {
             RenderGutter(renderer, context);
@@ -171,6 +212,33 @@ public partial class ColumnComponent : BodyComponentBase
         }
 
         renderer.EndElement("div");
+    }
+
+    private void RegisterDarkClasses(GlobalContext context)
+    {
+        // The outer classes go to the gutter or to the column without gutter, the inner ones to the column with gutter.
+        outerDarkClass = Modifiers.Dark(context,
+        [
+            new ModifierDeclaration("background-color", BackgroundColorDark),
+            new ModifierDeclaration("border-color", BorderColorDark),
+            new ModifierDeclaration("border-top-color", SectionComponent.SideColor(BorderTopColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-bottom-color", SectionComponent.SideColor(BorderBottomColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-left-color", SectionComponent.SideColor(BorderLeftColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-right-color", SectionComponent.SideColor(BorderRightColorDark, BorderColorDark))
+        ]);
+
+        innerDarkClass = Modifiers.Dark(context,
+        [
+            new ModifierDeclaration("background-color", InnerBackgroundColorDark),
+            new ModifierDeclaration("border-color", InnerBorderColorDark),
+            new ModifierDeclaration("border-top-color", SectionComponent.SideColor(InnerBorderTopColorDark, InnerBorderColorDark)),
+            new ModifierDeclaration("border-bottom-color", SectionComponent.SideColor(InnerBorderBottomColorDark, InnerBorderColorDark)),
+            new ModifierDeclaration("border-left-color", SectionComponent.SideColor(InnerBorderLeftColorDark, InnerBorderColorDark)),
+            new ModifierDeclaration("border-right-color", SectionComponent.SideColor(InnerBorderRightColorDark, InnerBorderColorDark))
+        ]);
+
+        // Columns always add the dark styles, if there are any.
+        Modifiers.EmitDark(context);
     }
 
     private string GetWidth()
@@ -238,7 +306,8 @@ public partial class ColumnComponent : BodyComponentBase
             .Attr("width", "100%")
             .Attr("role", Role ?? "none")
             .Attr("aria-label", AriaLabel)
-            .Attr("aria-roledescription", AriaRoledescription);
+            .Attr("aria-roledescription", AriaRoledescription)
+            .Class(HasGutter() ? innerDarkClass : outerDarkClass);
 
         if (HasGutter())
         {
@@ -287,9 +356,14 @@ public partial class ColumnComponent : BodyComponentBase
                     trElement.Class(buttonClassName);
                 }
 
-                renderer.StartElement("td")
-                    .Attr("align", child.GetAttribute("align"))
-                    .Class(child.GetAttribute("css-class"))
+                var tdElement = renderer.StartElement("td")
+                    .Attr("align", child.GetAttribute("align"));
+
+                var classElement = child is IContainerClasses container
+                    ? container.RenderContainerClasses(tdElement, context)
+                    : tdElement.Class(child.GetAttribute("css-class"));
+
+                classElement
                     .Style("background", child.GetAttribute("container-background-color"))
                     .Style("border-radius", child.GetAttribute("container-border-radius"))
                     .Style("font-size", "0px")
@@ -369,6 +443,7 @@ public partial class ColumnComponent : BodyComponentBase
 
         renderer.StartElement("tr");
         renderer.StartElement("td") // Style gutter
+            .Class(outerDarkClass)
             .Style("background-color", BackgroundColor)
             .Style("border", Border)
             .Style("border-bottom", BorderBottom)

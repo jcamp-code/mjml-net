@@ -4,8 +4,11 @@ using Mjml.Net.Helpers;
 
 namespace Mjml.Net.Components.Mjml6;
 
-public partial class CarouselComponent : BodyComponentBase
+public partial class CarouselComponent : BodyComponentBase, IContainerClasses
 {
+    private bool hasModifierClasses;
+    private string? containerDarkClass;
+
     private static readonly AllowedParents Parents =
     [
         "mj-column",
@@ -31,6 +34,9 @@ public partial class CarouselComponent : BodyComponentBase
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
 
+    [Bind("container-background-color--dark", BindType.Color)]
+    public string? ContainerBackgroundColorDark;
+
     [Bind("container-border-radius")]
     public string? ContainerBorderRadius;
 
@@ -39,6 +45,9 @@ public partial class CarouselComponent : BodyComponentBase
 
     [Bind("left-icon", BindType.String)]
     public string LeftIcon = "https://i.imgur.com/xTh3hln.png";
+
+    [Bind("left-icon--dark", BindType.String)]
+    public string? LeftIconDark;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string? Padding;
@@ -61,8 +70,17 @@ public partial class CarouselComponent : BodyComponentBase
     [Bind("role")]
     public string? Role;
 
+    [Bind("right-icon--dark", BindType.String)]
+    public string? RightIconDark;
+
+    [Bind("support-dark-mode-image", BindType.Outlook)]
+    public string? SupportDarkModeImage;
+
     [Bind("tb-border", BindType.String)]
     public string TbBorder = "2px solid transparent";
+
+    [Bind("tb-border-color--dark", BindType.Color)]
+    public string? TbBorderColorDark;
 
     [Bind("tb-border-radius")]
     public string TbBorderRadius = "6px";
@@ -70,8 +88,14 @@ public partial class CarouselComponent : BodyComponentBase
     [Bind("tb-hover-border-color", BindType.Color)]
     public string TbHoverBorderColor = "#fead0d";
 
+    [Bind("tb-hover-border-color--dark", BindType.Color)]
+    public string? TbHoverBorderColorDark;
+
     [Bind("tb-selected-border-color", BindType.Color)]
     public string TbSelectedBorderColor = "#cccccc";
+
+    [Bind("tb-selected-border-color--dark", BindType.Color)]
+    public string? TbSelectedBorderColorDark;
 
     [Bind("tb-width", BindType.PixelsOrPercent)]
     public string? TbWidth;
@@ -85,12 +109,54 @@ public partial class CarouselComponent : BodyComponentBase
 
     public List<CarouselImageComponent> CarouselImages { get; } = [];
 
-    public override void Render(IHtmlRenderer renderer, GlobalContext context)
+    public IHtmlClassRenderer RenderContainerClasses(IHtmlClassRenderer element, GlobalContext context)
     {
+        RegisterModifierClasses(context);
+
+        return element.Class(CssClass).Class(containerDarkClass);
+    }
+
+    private void RegisterModifierClasses(GlobalContext context)
+    {
+        if (hasModifierClasses)
+        {
+            return;
+        }
+
+        hasModifierClasses = true;
+
+        // MJML creates the id of the carousel before its classes are registered.
         CarouselID = context.Options.IdGenerator.Next();
 
         CarouselImages.Clear();
         CarouselImages.AddRange(ChildNodes.OfType<CarouselImageComponent>());
+
+        containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
+
+        var length = CarouselImages.Count;
+        var id = CarouselID;
+
+        if (length > 0)
+        {
+            if (TbSelectedBorderColorDark != null)
+            {
+                var selectors = string.Join(',', Enumerable.Range(0, length).Select(i => $".mj-carousel-{id}-radio-{i + 1}:checked {Siblings(length - i - 1)}+ .mj-carousel-content .mj-carousel-{id}-thumbnail-{i + 1}"));
+
+                Modifiers.DarkSelector(context, selectors, "border-color", TbSelectedBorderColorDark);
+            }
+
+            Modifiers.DarkSelector(context, $".mj-carousel-{id}-thumbnail:hover", "border-color", TbHoverBorderColorDark);
+        }
+    }
+
+    public override void Render(IHtmlRenderer renderer, GlobalContext context)
+    {
+        RegisterModifierClasses(context);
+
+        if (containerDarkClass != null || (CarouselImages.Count > 0 && (TbSelectedBorderColorDark != null || TbHoverBorderColorDark != null)))
+        {
+            Modifiers.EmitDark(context);
+        }
 
         if (CarouselImages.Count > 0)
         {
@@ -117,7 +183,7 @@ public partial class CarouselComponent : BodyComponentBase
                 .Style("text-align", Align)
                 .Style("font-size", "0px");
 
-            GenerateThumbnails(renderer);
+            GenerateThumbnails(renderer, context);
             GenerateCarousel(renderer, context);
 
             renderer.EndElement("div");
@@ -140,7 +206,7 @@ public partial class CarouselComponent : BodyComponentBase
         }
     }
 
-    private void GenerateThumbnails(IHtmlRenderer renderer)
+    private void GenerateThumbnails(IHtmlRenderer renderer, GlobalContext context)
     {
         if (Thumbnails is not "visible" and not "supported")
         {
@@ -158,7 +224,9 @@ public partial class CarouselComponent : BodyComponentBase
             carouselImage.TbBorder = TbBorder;
             carouselImage.TbBorderRadius = TbBorderRadius;
             carouselImage.TbWidth = thumbnailsWidth;
-            carouselImage.RenderThumbnail(renderer, Thumbnails);
+            carouselImage.CarouselTbBorderColorDark = TbBorderColorDark;
+            carouselImage.CarouselSupportDarkModeImage = SupportDarkModeImage;
+            carouselImage.RenderThumbnail(renderer, context, Thumbnails);
         }
     }
 
@@ -180,15 +248,15 @@ public partial class CarouselComponent : BodyComponentBase
 
         renderer.StartElement("tr");
 
-        GenerateControls(renderer, "previous", LeftIcon);
+        GenerateControls(renderer, "previous", LeftIcon, LeftIconDark);
         GenerateImages(renderer, context);
-        GenerateControls(renderer, "next", RightIcon);
+        GenerateControls(renderer, "next", RightIcon, RightIconDark);
 
         renderer.EndElement("tr");
         renderer.EndElement("table");
     }
 
-    private void GenerateControls(IHtmlRenderer renderer, string direction, string icon)
+    private void GenerateControls(IHtmlRenderer renderer, string direction, string icon, string? darkIcon)
     {
         var iconWidth = (int)UnitParser.Parse(IconWidth).Value;
 
@@ -209,12 +277,25 @@ public partial class CarouselComponent : BodyComponentBase
                 .Class($"mj-carousel-{direction}")
                 .Class($"mj-carousel-{direction}-{i + 1}");
 
+            if (darkIcon != null)
+            {
+                renderer.StartElement("picture");
+                renderer.StartElement("source", true)
+                    .Attr("srcset", darkIcon)
+                    .Attr("media", "(prefers-color-scheme: dark)");
+            }
+
             renderer.StartElement("img", true) // Style controls.img
                 .Attr("src", icon)
                 .Attr("alt", direction)
                 .Attr("width", $"{iconWidth}")
                 .Style("display", "block")
                 .Style("width", IconWidth);
+
+            if (darkIcon != null)
+            {
+                renderer.EndElement("picture");
+            }
 
             renderer.EndElement("label");
         }
@@ -239,6 +320,7 @@ public partial class CarouselComponent : BodyComponentBase
             image.CarouselImageIndex = i;
             image.CarouselImagesCount = CarouselImages.Count;
             image.CarouselBorderRadius = BorderRadius;
+            image.CarouselSupportDarkModeImage = SupportDarkModeImage;
             image.Render(renderer, context);
         }
 

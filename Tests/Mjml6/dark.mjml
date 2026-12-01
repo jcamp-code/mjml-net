@@ -1,0 +1,61 @@
+<mjml support-dark-mode="true">
+  <mj-head>
+    <mj-attributes>
+      <mj-text color--dark="#eeeeee" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#ffffff" background-color--dark="#000000" css-class="body">
+    <mj-wrapper background-color="#f0f0f0" background-color--dark="#101010" border="1px solid #ccc" border-color--dark="#333" gap="10px">
+      <mj-section background-color="#fff" background-color--dark="#111" background-url="https://mjml.io/bg.png" background-url--dark="https://mjml.io/bg-dark.png" border-top="2px solid red" border-color--dark="#222" border-top-color--dark="#444" border-left-color--dark="#222">
+        <mj-column background-color="#fafafa" background-color--dark="#1a1a1a" border="1px solid #eee" border-color--dark="#2a2a2a" border-bottom-color--dark="#3a3a3a" padding="10px" inner-background-color="#fff" inner-background-color--dark="#050505" inner-border="1px solid #ddd" inner-border-color--dark="#555" inner-border-top-color--dark="#555">
+          <mj-text container-background-color--dark="#121212">Text with dark color</mj-text>
+          <mj-button background-color="#0a7c5c" background-color--dark="#34d399" color--dark="#000000" border="2px solid #000" border-color--dark="#ffffff" border-left-color--dark="#ff0000" container-background-color--dark="#202020">Button</mj-button>
+          <mj-divider border-color--dark="#666666" container-background-color--dark="#232323" />
+          <mj-spacer container-background-color--dark="#242424" />
+        </mj-column>
+        <mj-column>
+          <mj-image src="https://mjml.io/a.png" border="1px solid #000" border-color--dark="#fff" container-background-color--dark="#252525" />
+          <mj-image src="https://mjml.io/b.png" src--dark="https://mjml.io/b-dark.png" href="https://mjml.io" />
+          <mj-image src="https://mjml.io/c.png" src--dark="https://mjml.io/c-dark.png" support-dark-mode-image="outlook" fluid-on-mobile="true" />
+          <mj-table border-color--dark="#777" color--dark="#888" container-background-color--dark="#262626">
+            <tr><td>Cell</td></tr>
+          </mj-table>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+    <mj-section full-width="full-width" background-color="#eee" background-color--dark="#131313" background-url="https://mjml.io/bg.png" background-url--dark="https://mjml.io/bg-dark.png">
+      <mj-group background-color="#ddd" background-color--dark="#141414">
+        <mj-column><mj-text color--dark="#abcdef">Group 1</mj-text></mj-column>
+        <mj-column><mj-text>Group 2</mj-text></mj-column>
+      </mj-group>
+    </mj-section>
+    <mj-hero background-color="#000" background-color--dark="#151515" background-url="https://mjml.io/hero.png" background-url--dark="https://mjml.io/hero-dark.png" inner-background-color="#fff" inner-background-color--dark="#161616" height="200px">
+      <mj-text>Hero</mj-text>
+    </mj-hero>
+    <mj-section>
+      <mj-column>
+        <mj-social color--dark="#fefefe" container-background-color--dark="#272727">
+          <mj-social-element name="facebook" href="https://mjml.io" background-color--dark="#003399">Facebook</mj-social-element>
+          <mj-social-element name="x" href="https://mjml.io" src--dark="https://mjml.io/x-dark.png" support-dark-mode-image="outlook" background-color--dark="#111111">X</mj-social-element>
+          <mj-social-element name="github" src--dark="https://mjml.io/gh-dark.png">GitHub</mj-social-element>
+        </mj-social>
+        <mj-navbar hamburger="hamburger" ico-color--dark="#ffffff" container-background-color--dark="#282828">
+          <mj-navbar-link href="/a" color--dark="#cccccc">A</mj-navbar-link>
+          <mj-navbar-link href="/b">B</mj-navbar-link>
+        </mj-navbar>
+        <mj-carousel container-background-color--dark="#292929" left-icon--dark="https://mjml.io/left-dark.png" right-icon--dark="https://mjml.io/right-dark.png" tb-border-color--dark="#999" tb-hover-border-color--dark="#aaa" tb-selected-border-color--dark="#bbb" support-dark-mode-image="outlook">
+          <mj-carousel-image src="https://mjml.io/1.png" src--dark="https://mjml.io/1-dark.png" />
+          <mj-carousel-image src="https://mjml.io/2.png" src--dark="https://mjml.io/2-dark.png" thumbnails-src--dark="https://mjml.io/2-thumb-dark.png" href="https://mjml.io" />
+          <mj-carousel-image src="https://mjml.io/3.png" />
+        </mj-carousel>
+        <mj-accordion border-color--dark="#303030" container-background-color--dark="#313131" icon-wrapped-url--dark="https://mjml.io/plus-dark.png">
+          <mj-accordion-element background-color--dark="#323232" icon-unwrapped-url--dark="https://mjml.io/minus-dark.png">
+            <mj-accordion-title background-color--dark="#333333" color--dark="#dddddd">Title</mj-accordion-title>
+            <mj-accordion-text background-color--dark="#343434" color--dark="#eeeeee">Text</mj-accordion-text>
+          </mj-accordion-element>
+          <mj-accordion-element border-color--dark="#353535"></mj-accordion-element>
+        </mj-accordion>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

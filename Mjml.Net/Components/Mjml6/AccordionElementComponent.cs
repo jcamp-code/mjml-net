@@ -17,8 +17,14 @@ public partial class AccordionElementComponent : BodyComponentBase
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
 
+    [Bind("background-color--dark", BindType.Color)]
+    public string? BackgroundColorDark;
+
     [Bind("border", BindType.String)]
     public string? Border;
+
+    [Bind("border-color--dark", BindType.Color)]
+    public string? BorderColorDark;
 
     [Bind("font-family", BindType.String)]
     public string? FontFamily;
@@ -38,11 +44,17 @@ public partial class AccordionElementComponent : BodyComponentBase
     [Bind("icon-unwrapped-url", BindType.String)]
     public string? IconUnwrappedUrl;
 
+    [Bind("icon-unwrapped-url--dark", BindType.String)]
+    public string? IconUnwrappedUrlDark;
+
     [Bind("icon-width", BindType.PixelsOrPercent)]
     public string? IconWidth;
 
     [Bind("icon-wrapped-alt", BindType.String)]
     public string? IconWrappedAlt;
+
+    [Bind("icon-wrapped-url--dark", BindType.String)]
+    public string? IconWrappedUrlDark;
 
     [Bind("icon-wrapped-url", BindType.String)]
     public string? IconWrappedUrl;
@@ -78,10 +90,15 @@ public partial class AccordionElementComponent : BodyComponentBase
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        var backgroundDarkClass = Modifiers.Dark(context, "background-color", BackgroundColorDark);
+
+        Modifiers.EmitDark(context);
+
         renderer.StartElement("tr")
             .Class(CssClass);
 
         renderer.StartElement("td") // Style td
+            .Class(backgroundDarkClass)
             .Style("background-color", BackgroundColor);
 
         renderer.StartElement("label") // Style label
@@ -129,6 +146,7 @@ public partial class AccordionElementComponent : BodyComponentBase
     public override void AddInheritingAttributes(Action<string, string?> add)
     {
         add("border", Border);
+        add("border-color--dark", BorderColorDark);
         add("icon-align", IconAlign);
         add("icon-height", IconHeight);
         add("icon-position", IconPosition);

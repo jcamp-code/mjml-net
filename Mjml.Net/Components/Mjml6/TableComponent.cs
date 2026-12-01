@@ -4,8 +4,12 @@ using Mjml.Net.Extensions;
 
 namespace Mjml.Net.Components.Mjml6;
 
-public partial class TableComponent : BodyComponentBase
+public partial class TableComponent : BodyComponentBase, IContainerClasses
 {
+    private bool hasModifierClasses;
+    private string? containerDarkClass;
+    private string? tableDarkClass;
+
     private static readonly AllowedParents Parents =
     [
         "mj-column",
@@ -30,6 +34,9 @@ public partial class TableComponent : BodyComponentBase
     [Bind("border", BindType.String)]
     public string Border = "none";
 
+    [Bind("border-color--dark", BindType.Color)]
+    public string? BorderColorDark;
+
     [Bind("cellpadding", BindType.IntegerOrPixels)]
     public string CellPadding = "0";
 
@@ -39,8 +46,14 @@ public partial class TableComponent : BodyComponentBase
     [Bind("color", BindType.Color)]
     public string Color = "#000000";
 
+    [Bind("color--dark", BindType.Color)]
+    public string? ColorDark;
+
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
+
+    [Bind("container-background-color--dark", BindType.Color)]
+    public string? ContainerBackgroundColorDark;
 
     [Bind("container-border-radius")]
     public string? ContainerBorderRadius;
@@ -84,8 +97,36 @@ public partial class TableComponent : BodyComponentBase
     [Bind("width", BindType.PixelsOrPercentOrAuto)]
     public string Width = "100%";
 
+    public IHtmlClassRenderer RenderContainerClasses(IHtmlClassRenderer element, GlobalContext context)
+    {
+        RegisterModifierClasses(context);
+
+        return element.Class(CssClass).Class(containerDarkClass);
+    }
+
+    private void RegisterModifierClasses(GlobalContext context)
+    {
+        if (hasModifierClasses)
+        {
+            return;
+        }
+
+        hasModifierClasses = true;
+
+        containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
+        tableDarkClass = Modifiers.Dark(context,
+        [
+            new ModifierDeclaration("border-color", BorderColorDark),
+            new ModifierDeclaration("color", ColorDark)
+        ]);
+
+        Modifiers.EmitDark(context);
+    }
+
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        RegisterModifierClasses(context);
+
         var isAutoWidth = Width == "auto";
 
         renderer.StartElement("table") // Style table
@@ -96,6 +137,7 @@ public partial class TableComponent : BodyComponentBase
             .Attr("role", Role)
             .Attr("width", isAutoWidth ? null : GetWidth())
             .Attr("border", "0")
+            .Class(tableDarkClass)
             .Style("color", Color)
             .Style("font-family", FontFamily)
             .Style("font-size", FontSize)

@@ -38,11 +38,21 @@ public partial class CarouselImageComponent : BodyComponentBase
     [Bind("src", BindType.String)]
     public string? Src;
 
+    [Bind("src--dark", BindType.String)]
+    public string? SrcDark;
+
+    [Bind("support-dark-mode-image", BindType.Outlook)]
+    public string? SupportDarkModeImage;
+
+
     [Bind("target", BindType.String)]
     public string? Target;
 
     [Bind("tb-border", BindType.String)]
     public string? TbBorder;
+
+    [Bind("tb-border-color--dark", BindType.Color)]
+    public string? TbBorderColorDark;
 
     [Bind("tb-border-radius")]
     public string? TbBorderRadius;
@@ -52,6 +62,9 @@ public partial class CarouselImageComponent : BodyComponentBase
 
     [Bind("thumbnails-src", BindType.String)]
     public string? ThumbnailsSrc;
+
+    [Bind("thumbnails-src--dark", BindType.String)]
+    public string? ThumbnailsSrcDark;
 
     [Bind("title", BindType.String)]
     public string? Title;
@@ -63,6 +76,10 @@ public partial class CarouselImageComponent : BodyComponentBase
     public int CarouselImagesCount { get; set; }
 
     public string? CarouselBorderRadius { get; set; }
+
+    public string? CarouselTbBorderColorDark { get; set; }
+
+    public string? CarouselSupportDarkModeImage { get; set; }
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
@@ -80,8 +97,69 @@ public partial class CarouselImageComponent : BodyComponentBase
                 .Style("display", "none");
         }
 
-        RenderLinkAndImage(renderer, BorderRadius ?? CarouselBorderRadius, false);
+        var outlookClass = GetOutlookDarkModeClass(context, true, SrcDark);
 
+        if (outlookClass != null)
+        {
+            RenderOutlookDarkImage(renderer, outlookClass, true, () => RenderImage(renderer, BorderRadius ?? CarouselBorderRadius, false, SrcDark));
+        }
+        else
+        {
+            RenderLinkAndImage(renderer, BorderRadius ?? CarouselBorderRadius, false);
+        }
+
+        renderer.EndElement("div");
+    }
+
+    private string? GetOutlookDarkModeClass(GlobalContext context, bool main, string? darkSrc)
+    {
+        if ((SupportDarkModeImage ?? CarouselSupportDarkModeImage) != "outlook" || darkSrc == null)
+        {
+            return null;
+        }
+
+        // The thumbnail shares the class of the main image, unless it has another dark image.
+        var sharesMain = main || ThumbnailsSrcDark == null || ThumbnailsSrcDark == SrcDark;
+        var cacheKey = $"mj-carousel-{CarouselID}-image-{CarouselImageIndex + 1}-{(sharesMain ? "main" : "thumbnail")}";
+
+        var className = Modifiers.OutlookImage(context, darkSrc, cacheKey);
+
+        Modifiers.EmitOutlookDarkMode(context);
+
+        return className;
+    }
+
+    private void RenderOutlookDarkImage(IHtmlRenderer renderer, string outlookClass, bool withLink, Action renderPicture)
+    {
+        // Outlook.com shows the dark image as background of the wrapper.
+        renderer.StartElement("div")
+            .Class("mj-dark-image-bg")
+            .Style("background-color", "#f7f7f7");
+
+        renderer.StartElement("div")
+            .Class("mj-dark-image")
+            .Class(outlookClass)
+            .Style("margin", "auto")
+            .Style("text-align", "center")
+            .Style("width", "100%")
+            .Style("height", "auto");
+
+        if (withLink && Href != null)
+        {
+            renderer.StartElement("a")
+                .Attr("href", Href)
+                .Attr("rel", Rel)
+                .Attr("target", Target);
+        }
+
+        renderPicture();
+
+        if (withLink && Href != null)
+        {
+            renderer.EndElement("a");
+        }
+
+        renderer.EndElement("div");
         renderer.EndElement("div");
     }
 
@@ -107,18 +185,20 @@ public partial class CarouselImageComponent : BodyComponentBase
                 .Attr("rel", Rel)
                 .Attr("target", Target);
 
-            RenderImage(renderer, borderRadius, isFallback);
+            RenderImage(renderer, borderRadius, isFallback, isFallback ? null : SrcDark);
 
             renderer.EndElement("a");
         }
         else
         {
-            RenderImage(renderer, borderRadius, isFallback);
+            RenderImage(renderer, borderRadius, isFallback, isFallback ? null : SrcDark);
         }
     }
 
-    private void RenderImage(IHtmlRenderer renderer, string? borderRadius, bool isFallback)
+    private void RenderImage(IHtmlRenderer renderer, string? borderRadius, bool isFallback, string? darkSrc)
     {
+        StartPicture(renderer, darkSrc);
+
         renderer.StartElement("img", true) // Style images.img
             .Attr("title", Title)
             .Attr("src", Src)
@@ -131,12 +211,45 @@ public partial class CarouselImageComponent : BodyComponentBase
             .Style("display", "block")
             .Style("width", $"{ActualWidth}px")
             .Style("max-width", "100%");
+
+        EndPicture(renderer, darkSrc);
     }
 
-    internal void RenderThumbnail(IHtmlRenderer renderer, string thumbnails)
+    private static void StartPicture(IHtmlRenderer renderer, string? darkSrc)
+    {
+        if (darkSrc == null)
+        {
+            return;
+        }
+
+        renderer.StartElement("picture");
+        renderer.StartElement("source", true)
+            .Attr("srcset", darkSrc)
+            .Attr("media", "(prefers-color-scheme: dark)");
+    }
+
+    private static void EndPicture(IHtmlRenderer renderer, string? darkSrc)
+    {
+        if (darkSrc != null)
+        {
+            renderer.EndElement("picture");
+        }
+    }
+
+    internal void RenderThumbnail(IHtmlRenderer renderer, GlobalContext context, string thumbnails)
     {
         var width = (int)UnitParser.Parse(TbWidth).Value;
         var imgIndex = CarouselImageIndex + 1;
+
+        var borderDarkClass = Modifiers.Dark(context, "border-color", TbBorderColorDark ?? CarouselTbBorderColorDark);
+
+        if (borderDarkClass != null)
+        {
+            Modifiers.EmitDark(context);
+        }
+
+        var darkThumbnailSrc = ThumbnailsSrcDark ?? SrcDark;
+        var outlookClass = GetOutlookDarkModeClass(context, false, darkThumbnailSrc);
 
         renderer.StartElement("a") // Style thumbnails.a
             .Attr("href", $"#{imgIndex}")
@@ -146,6 +259,7 @@ public partial class CarouselImageComponent : BodyComponentBase
             .Class($"mj-carousel-{CarouselID}-thumbnail")
             .Class($"mj-carousel-{CarouselID}-thumbnail-{imgIndex}")
             .Classes(CssClass, "thumbnail")
+            .Class(borderDarkClass)
             .Style("border", TbBorder)
             .Style("border-radius", TbBorderRadius)
             .Style("display", thumbnails == "supported" ? "none" : "inline-block")
@@ -155,12 +269,28 @@ public partial class CarouselImageComponent : BodyComponentBase
         renderer.StartElement("label")
             .Attr("for", $"mj-carousel-{CarouselID}-radio-{imgIndex}");
 
-        renderer.StartElement("img", true) // Style thumbnails.img
-            .Attr("src", !string.IsNullOrEmpty(ThumbnailsSrc) ? ThumbnailsSrc : Src)
-            .Attr("alt", Alt)
-            .Attr("width", $"{width}")
-            .Style("display", "block")
-            .Style("width", "100%");
+        void RenderThumbnailImage()
+        {
+            StartPicture(renderer, darkThumbnailSrc);
+
+            renderer.StartElement("img", true) // Style thumbnails.img
+                .Attr("src", !string.IsNullOrEmpty(ThumbnailsSrc) ? ThumbnailsSrc : Src)
+                .Attr("alt", Alt)
+                .Attr("width", $"{width}")
+                .Style("display", "block")
+                .Style("width", "100%");
+
+            EndPicture(renderer, darkThumbnailSrc);
+        }
+
+        if (outlookClass != null)
+        {
+            RenderOutlookDarkImage(renderer, outlookClass, false, RenderThumbnailImage);
+        }
+        else
+        {
+            RenderThumbnailImage();
+        }
 
         renderer.EndElement("label");
         renderer.EndElement("a");

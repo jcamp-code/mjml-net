@@ -6,6 +6,8 @@ public partial class AttributesComponent : HeadComponentBase
 {
     public override string ComponentName => "mj-attributes";
 
+    internal List<(string TagName, List<string> AttributeNames, SourcePosition Position)>? Elements { get; private set; }
+
     public override void Read(IHtmlReader htmlReader, IMjmlReader mjmlReader, GlobalContext context)
     {
         while (htmlReader.Read())
@@ -59,6 +61,19 @@ public partial class AttributesComponent : HeadComponentBase
 
                 case HtmlTokenKind.Tag:
                     var tagName = htmlReader.Name;
+
+                    // MJML 6 validates the attributes of these elements as well.
+                    if (context.Version == MjmlVersion.Mjml6)
+                    {
+                        var names = new List<string>(htmlReader.AttributeCount);
+
+                        for (var i = 0; i < htmlReader.AttributeCount; i++)
+                        {
+                            names.Add(htmlReader.GetAttributeName(i));
+                        }
+
+                        (Elements ??= []).Add((tagName, names, new SourcePosition(htmlReader.LineNumber, htmlReader.LinePosition, null)));
+                    }
 
                     for (var i = 0; i < htmlReader.AttributeCount; i++)
                     {

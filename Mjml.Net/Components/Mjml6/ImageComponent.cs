@@ -5,8 +5,12 @@ using Mjml.Net.Helpers;
 
 namespace Mjml.Net.Components.Mjml6;
 
-public partial class ImageComponent : BodyComponentBase
+public partial class ImageComponent : BodyComponentBase, IContainerClasses
 {
+    private bool hasModifierClasses;
+    private string? containerDarkClass;
+    private string? borderDarkClass;
+
     private static readonly AllowedParents Parents =
     [
         "mj-column",
@@ -29,6 +33,21 @@ public partial class ImageComponent : BodyComponentBase
     [Bind("border")]
     public string Border = "0";
 
+    [Bind("border-color--dark", BindType.Color)]
+    public string? BorderColorDark;
+
+    [Bind("border-bottom-color--dark", BindType.Color)]
+    public string? BorderBottomColorDark;
+
+    [Bind("border-left-color--dark", BindType.Color)]
+    public string? BorderLeftColorDark;
+
+    [Bind("border-right-color--dark", BindType.Color)]
+    public string? BorderRightColorDark;
+
+    [Bind("border-top-color--dark", BindType.Color)]
+    public string? BorderTopColorDark;
+
     [Bind("border-bottom")]
     public string? BorderBottom;
 
@@ -46,6 +65,9 @@ public partial class ImageComponent : BodyComponentBase
 
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
+
+    [Bind("container-background-color--dark", BindType.Color)]
+    public string? ContainerBackgroundColorDark;
 
     [Bind("container-border-radius")]
     public string? ContainerBorderRadius;
@@ -95,11 +117,17 @@ public partial class ImageComponent : BodyComponentBase
     [Bind("src")]
     public string? Src;
 
+    [Bind("src--dark")]
+    public string? SrcDark;
+
     [Bind("srcset")]
     public string? Srcset;
 
     [Bind("target")]
     public string? Target;
+
+    [Bind("support-dark-mode-image", BindType.Outlook)]
+    public string? SupportDarkModeImage;
 
     [Bind("title")]
     public string? Title;
@@ -132,14 +160,56 @@ public partial class ImageComponent : BodyComponentBase
         ActualWidth = (int)width;
     }
 
+    public IHtmlClassRenderer RenderContainerClasses(IHtmlClassRenderer element, GlobalContext context)
+    {
+        RegisterModifierClasses(context);
+
+        return element.Class(CssClass).Class(containerDarkClass);
+    }
+
+    private void RegisterModifierClasses(GlobalContext context)
+    {
+        if (hasModifierClasses)
+        {
+            return;
+        }
+
+        hasModifierClasses = true;
+
+        containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
+
+        // The default border is "0", so MJML 6 always considers the border visible.
+        borderDarkClass = Modifiers.Dark(context,
+        [
+            new ModifierDeclaration("border-color", BorderColorDark),
+            new ModifierDeclaration("border-top-color", SectionComponent.SideColor(BorderTopColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-bottom-color", SectionComponent.SideColor(BorderBottomColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-left-color", SectionComponent.SideColor(BorderLeftColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-right-color", SectionComponent.SideColor(BorderRightColorDark, BorderColorDark))
+        ]);
+    }
+
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        RegisterModifierClasses(context);
+
         var isFluidWidth = FluidOnMobile == "true";
         var isFullWidth = FullWidth == "full-width";
+        var isOutlookDarkImage = SrcDark != null && SupportDarkModeImage == "outlook";
 
         if (isFluidWidth)
         {
             context.SetGlobalData(ComponentName, new Style(HeadStyle));
+        }
+
+        if (containerDarkClass != null || borderDarkClass != null)
+        {
+            Modifiers.EmitDark(context);
+        }
+
+        if (isOutlookDarkImage)
+        {
+            Modifiers.EmitOutlookDarkMode(context);
         }
 
         renderer.StartElement("table")
@@ -157,6 +227,7 @@ public partial class ImageComponent : BodyComponentBase
 
         // The borders are on the cell, so its width excludes them.
         renderer.StartElement("td")
+            .Class(borderDarkClass)
             .Style("border", Border)
             .Style("border-left", BorderLeft)
             .Style("border-right", BorderRight)
@@ -165,29 +236,82 @@ public partial class ImageComponent : BodyComponentBase
             .Style("border-radius", BorderRadius)
             .StyleIf("width", !isFullWidth, Math.Max(0, ActualWidth - GetHorizontalBorderWidth()), "px");
 
-        if (!string.IsNullOrEmpty(Href))
+        if (isOutlookDarkImage)
         {
-            renderer.StartElement("a")
-              .Attr("href", Href)
-              .Attr("target", Target)
-              .Attr("rel", Rel)
-              .Attr("name", Name)
-              .Attr("title", Title)
-              .Attr("aria-hidden", AriaHidden == "true" ? "true" : null)
-              .Attr("tabindex", AriaHidden == "true" ? "-1" : null);
+            // Outlook.com shows the dark image as background of the wrapper.
+            var darkPictureClass = Modifiers.OutlookImage(context, SrcDark, fluidOnMobile: isFluidWidth, childDiv: true);
 
-            RenderImage(renderer, isFullWidth);
+            renderer.StartElement("div")
+                .Class("mj-dark-image-bg")
+                .Class(darkPictureClass)
+                .Style("background-color", "#f7f7f7");
 
-            renderer.EndElement("a");
+            renderer.StartElement("div")
+                .Class("mj-dark-image")
+                .Style("text-align", "center")
+                .Style("width", "100%")
+                .Style("height", "auto");
+
+            RenderLink(renderer, false);
+            RenderPicture(renderer, isFullWidth);
+            RenderLinkEnd(renderer);
+
+            renderer.EndElement("div");
+            renderer.EndElement("div");
         }
         else
         {
-            RenderImage(renderer, isFullWidth);
+            RenderLink(renderer, true);
+            RenderPicture(renderer, isFullWidth);
+            RenderLinkEnd(renderer);
         }
 
         renderer.EndElement("td");
         renderer.EndElement("tr");
         renderer.EndElement("table");
+    }
+
+    private void RenderLink(IHtmlRenderer renderer, bool withAria)
+    {
+        if (string.IsNullOrEmpty(Href))
+        {
+            return;
+        }
+
+        renderer.StartElement("a")
+            .Attr("href", Href)
+            .Attr("target", Target)
+            .Attr("rel", Rel)
+            .Attr("name", Name)
+            .Attr("title", Title)
+            .Attr("aria-hidden", withAria && AriaHidden == "true" ? "true" : null)
+            .Attr("tabindex", withAria && AriaHidden == "true" ? "-1" : null);
+    }
+
+    private void RenderLinkEnd(IHtmlRenderer renderer)
+    {
+        if (!string.IsNullOrEmpty(Href))
+        {
+            renderer.EndElement("a");
+        }
+    }
+
+    private void RenderPicture(IHtmlRenderer renderer, bool fullWidth)
+    {
+        if (SrcDark == null)
+        {
+            RenderImage(renderer, fullWidth);
+            return;
+        }
+
+        renderer.StartElement("picture");
+        renderer.StartElement("source", true)
+            .Attr("srcset", SrcDark)
+            .Attr("media", "(prefers-color-scheme: dark)");
+
+        RenderImage(renderer, fullWidth);
+
+        renderer.EndElement("picture");
     }
 
     private void RenderImage(IHtmlRenderer renderer, bool fullWidth)
@@ -245,6 +369,11 @@ public partial class ImageComponent : BodyComponentBase
         renderer.Content($"@media only screen and (max-width:{BindingHelper.MakeLowerEndpoint(context.Breakpoint)}) {{");
         renderer.Content("  .mj-full-width-mobile { width: 100% !important; }");
         renderer.Content("  .mj-full-width-mobile td { width: auto !important; }");
+
+        if (Modifiers.HasOutlookFluidImage(context))
+        {
+            renderer.Content("  .mj-full-width-mobile .mj-dark-image { width: 100% !important; }");
+        }
         renderer.Content("}");
     }
 }

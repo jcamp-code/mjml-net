@@ -25,6 +25,9 @@ public partial class GroupComponent : BodyComponentBase
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
 
+    [Bind("background-color--dark", BindType.Color)]
+    public string? BackgroundColorDark;
+
     [Bind("direction", BindType.Direction)]
     public string? Direction;
 
@@ -74,12 +77,20 @@ public partial class GroupComponent : BodyComponentBase
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        var darkClass = Modifiers.Dark(context, "background-color", BackgroundColorDark);
+
+        if (darkClass != null)
+        {
+            Modifiers.EmitDark(context);
+        }
+
         renderer.StartElement("div") // Style div
             .Attr("role", Role)
             .Attr("aria-label", AriaLabel)
             .Attr("aria-roledescription", AriaRoledescription)
             .Class(GetColumnClass(context))
             .Class(CssClass)
+            .Class(darkClass)
             .Style("font-size", "0")
             .Style("line-height", "0")
             .Style("display", "inline-block")

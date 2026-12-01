@@ -4,6 +4,11 @@ namespace Mjml.Net.Components.Mjml6;
 
 public partial class SocialElementComponent : BodyComponentBase
 {
+    private string? backgroundDarkClass;
+    private string? colorDarkClass;
+    private string? darkPictureClass;
+    private string? outlookBackgroundClass;
+
     private static readonly AllowedParents Parents =
     [
         "mj-social"
@@ -27,6 +32,9 @@ public partial class SocialElementComponent : BodyComponentBase
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
 
+    [Bind("background-color--dark", BindType.Color)]
+    public string? BackgroundColorDark;
+
     [Bind("border")]
     public string Border = "0";
 
@@ -35,6 +43,9 @@ public partial class SocialElementComponent : BodyComponentBase
 
     [Bind("color", BindType.Color)]
     public string Color = "#000";
+
+    [Bind("color--dark", BindType.Color)]
+    public string? ColorDark;
 
     [Bind("font-family")]
     public string FontFamily = "Ubuntu, sans-serif";
@@ -78,6 +89,9 @@ public partial class SocialElementComponent : BodyComponentBase
     [Bind("src")]
     public string? Src;
 
+    [Bind("src--dark")]
+    public string? SrcDark;
+
     [Bind("srcset")]
     public string? Srcset;
 
@@ -86,6 +100,9 @@ public partial class SocialElementComponent : BodyComponentBase
 
     [Bind("text-decoration")]
     public string TextDecoration = "none";
+
+    [Bind("support-dark-mode-image", BindType.Outlook)]
+    public string? SupportDarkModeImage;
 
     [Bind("title")]
     public string? Title;
@@ -99,6 +116,28 @@ public partial class SocialElementComponent : BodyComponentBase
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
         var (socialNetwork, href) = GetSocialAttributes();
+
+        backgroundDarkClass = Modifiers.Dark(context, "background-color", BackgroundColorDark);
+        colorDarkClass = Modifiers.Dark(context, "color", ColorDark);
+
+        if (backgroundDarkClass != null || colorDarkClass != null)
+        {
+            Modifiers.EmitDark(context);
+        }
+
+        if (SrcDark != null && SupportDarkModeImage == "outlook")
+        {
+            darkPictureClass = Modifiers.OutlookImage(context, SrcDark);
+
+            if (BackgroundColorDark != null)
+            {
+                outlookBackgroundClass = Modifiers.OutlookBackgroundClass(context);
+
+                Modifiers.OutlookBackground(context, outlookBackgroundClass, BackgroundColorDark);
+            }
+
+            Modifiers.EmitOutlookDarkMode(context);
+        }
 
         var hasLink = Href != null;
         var hasText = Text?.IsEmpty() == false;
@@ -141,11 +180,54 @@ public partial class SocialElementComponent : BodyComponentBase
         var ariaHidden = hasText && AriaHidden != "false";
 
         renderer.StartElement("td") // Style icon
+            .Class(backgroundDarkClass)
             .Style("padding", IconPadding)
             .Style("font-size", "0")
             .Style("height", IconHeight ?? IconSize)
             .Style("background", socialNetwork.BackgroundUrl)
             .Style("border-radius", BorderRadius);
+
+        if (darkPictureClass != null)
+        {
+            // Outlook.com shows the dark icon as background of the wrapper.
+            renderer.StartElement("div")
+                .Class("mj-dark-image-bg")
+                .Class(outlookBackgroundClass)
+                .Class(backgroundDarkClass)
+                .Style("background-color", socialNetwork.BackgroundUrl ?? "#f7f7f7")
+                .Style("mso-margin-top-alt", "0")
+                .Style("mso-margin-bottom-alt", "0");
+
+            renderer.StartElement("div")
+                .Class("mj-dark-image")
+                .Class(darkPictureClass)
+                .Style("margin", "auto")
+                .Style("text-align", "center")
+                .Style("width", "100%")
+                .Style("height", "auto")
+                .Style("mso-margin-top-alt", "0")
+                .Style("mso-margin-bottom-alt", "0");
+
+            if (hasLink)
+            {
+                renderer.StartElement("a")
+                    .Attr("href", href)
+                    .Attr("rel", Rel)
+                    .Attr("target", Target);
+            }
+
+            RenderPicture(renderer, socialNetwork, ariaHidden && !hasLink);
+
+            if (hasLink)
+            {
+                renderer.EndElement("a");
+            }
+
+            renderer.EndElement("div");
+            renderer.EndElement("div");
+            renderer.EndElement("td");
+            return;
+        }
 
         if (hasLink)
         {
@@ -157,17 +239,7 @@ public partial class SocialElementComponent : BodyComponentBase
                 .Attr("tabindex", ariaHidden ? "-1" : null);
         }
 
-        renderer.StartElement("img", true) // Style img
-            .Attr("alt", Alt)
-            .Attr("title", Title)
-            .Attr("src", socialNetwork.ImageUrl)
-            .Attr("width", $"{(int)UnitParser.Parse(IconSize).Value}")
-            .Attr("sizes", Sizes)
-            .Attr("srcset", Srcset)
-            .Attr("aria-hidden", ariaHidden && !hasLink ? "true" : null)
-            .Style("border", Border)
-            .Style("border-radius", BorderRadius)
-            .Style("display", "block");
+        RenderPicture(renderer, socialNetwork, ariaHidden && !hasLink);
 
         if (hasLink)
         {
@@ -175,6 +247,34 @@ public partial class SocialElementComponent : BodyComponentBase
         }
 
         renderer.EndElement("td");
+    }
+
+    private void RenderPicture(IHtmlRenderer renderer, SocialNetwork socialNetwork, bool ariaHidden)
+    {
+        if (SrcDark != null)
+        {
+            renderer.StartElement("picture");
+            renderer.StartElement("source", true)
+                .Attr("srcset", SrcDark)
+                .Attr("media", "(prefers-color-scheme: dark)");
+        }
+
+        renderer.StartElement("img", true) // Style img
+            .Attr("alt", Alt)
+            .Attr("title", Title)
+            .Attr("src", socialNetwork.ImageUrl)
+            .Attr("width", $"{(int)UnitParser.Parse(IconSize).Value}")
+            .Attr("sizes", Sizes)
+            .Attr("srcset", Srcset)
+            .Attr("aria-hidden", ariaHidden ? "true" : null)
+            .Style("border", Border)
+            .Style("border-radius", BorderRadius)
+            .Style("display", "block");
+
+        if (SrcDark != null)
+        {
+            renderer.EndElement("picture");
+        }
     }
 
     private void RenderText(IHtmlRenderer renderer, string? href, bool hasLink, bool hasText)
@@ -195,7 +295,8 @@ public partial class SocialElementComponent : BodyComponentBase
                 .Attr("target", Target)
             : renderer.StartElement("span"); // Style text
 
-        textElement.Style("color", Color)
+        textElement.Class(colorDarkClass)
+            .Style("color", Color)
             .Style("font-size", FontSize)
             .Style("font-weight", FontWeight)
             .Style("font-style", FontStyle)

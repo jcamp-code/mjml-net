@@ -11,6 +11,8 @@ public partial class SectionComponent : BodyComponentBase
         "mj-wrapper"
     ];
 
+    private DarkClasses darkClasses;
+
     public override AllowedParents? AllowedParents => Parents;
 
     public override string ComponentName => "mj-section";
@@ -23,6 +25,9 @@ public partial class SectionComponent : BodyComponentBase
 
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
+
+    [Bind("background-color--dark", BindType.Color)]
+    public string? BackgroundColorDark;
 
     [Bind("background-position")]
     public string BackgroundPosition = "top center";
@@ -42,8 +47,26 @@ public partial class SectionComponent : BodyComponentBase
     [Bind("background-url")]
     public string? BackgroundUrl;
 
+    [Bind("background-url--dark")]
+    public string? BackgroundUrlDark;
+
     [Bind("border")]
     public string? Border;
+
+    [Bind("border-color--dark", BindType.Color)]
+    public string? BorderColorDark;
+
+    [Bind("border-bottom-color--dark", BindType.Color)]
+    public string? BorderBottomColorDark;
+
+    [Bind("border-left-color--dark", BindType.Color)]
+    public string? BorderLeftColorDark;
+
+    [Bind("border-right-color--dark", BindType.Color)]
+    public string? BorderRightColorDark;
+
+    [Bind("border-top-color--dark", BindType.Color)]
+    public string? BorderTopColorDark;
 
     [Bind("border-bottom")]
     public string? BorderBottom;
@@ -118,6 +141,14 @@ public partial class SectionComponent : BodyComponentBase
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        // Like MJML, the dark classes are registered before the children are rendered.
+        darkClasses = GetDarkClasses(context);
+
+        if (darkClasses.Background != null || darkClasses.BackgroundImage != null || darkClasses.Border != null)
+        {
+            Modifiers.EmitDark(context);
+        }
+
         if (IsFullWidth())
         {
             RenderFullWidth(renderer, context);
@@ -126,6 +157,32 @@ public partial class SectionComponent : BodyComponentBase
         {
             RenderSimple(renderer, context);
         }
+    }
+
+    private DarkClasses GetDarkClasses(GlobalContext context)
+    {
+        var background = Modifiers.Dark(context, "background-color", BackgroundColorDark);
+
+        var backgroundImage = BackgroundUrlDark != null
+            ? Modifiers.Dark(context, "background-image", $"url({Modifiers.JsonString(BackgroundUrlDark)})")
+            : null;
+
+        // The colors of the sides are only needed when they differ from the color of the whole border.
+        var border = Modifiers.Dark(context,
+        [
+            new ModifierDeclaration("border-color", BorderColorDark),
+            new ModifierDeclaration("border-top-color", SideColor(BorderTopColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-bottom-color", SideColor(BorderBottomColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-left-color", SideColor(BorderLeftColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-right-color", SideColor(BorderRightColorDark, BorderColorDark))
+        ]);
+
+        return new DarkClasses(background, backgroundImage, border);
+    }
+
+    internal static string? SideColor(string? side, string? all)
+    {
+        return side == null || (all != null && side == all) ? null : side;
     }
 
     public bool HasBackground()
@@ -157,7 +214,9 @@ public partial class SectionComponent : BodyComponentBase
             .Attr("cellpadding", "0")
             .Attr("cellspacing", "0")
             .Attr("role", "none")
-            .Class(CssClass);
+            .Class(CssClass)
+            .Class(darkClasses.Background)
+            .Class(darkClasses.BackgroundImage);
 
         RenderBackgroundStyles(tableElement)
             .Style("width", "100%");
@@ -281,6 +340,8 @@ public partial class SectionComponent : BodyComponentBase
             .Attr("role", Role ?? "none")
             .Attr("aria-label", AriaLabel)
             .Attr("aria-roledescription", AriaRoledescription)
+            .Class(fullWidth ? null : darkClasses.Background)
+            .Class(fullWidth ? null : darkClasses.BackgroundImage)
             .Class(hasBackground && context.SupportOutlookClassic && HasLeftAlignedButtons() ? "vml" : null);
 
         if (!fullWidth)
@@ -294,6 +355,7 @@ public partial class SectionComponent : BodyComponentBase
 
         renderer.StartElement("tr");
         renderer.StartElement("td")
+            .Class(darkClasses.Border)
             .Style("border", Border)
             .Style("border-bottom", BorderBottom)
             .Style("border-left", BorderLeft)
@@ -669,4 +731,6 @@ public partial class SectionComponent : BodyComponentBase
             return (temp, temp);
         }
     }
+
+    private readonly record struct DarkClasses(string? Background, string? BackgroundImage, string? Border);
 }

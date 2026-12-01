@@ -2,8 +2,11 @@
 
 namespace Mjml.Net.Components.Mjml6;
 
-public partial class SocialComponent : BodyComponentBase
+public partial class SocialComponent : BodyComponentBase, IContainerClasses
 {
+    private bool hasModifierClasses;
+    private string? containerDarkClass;
+
     private static readonly AllowedParents Parents =
     [
         "mj-column",
@@ -28,6 +31,12 @@ public partial class SocialComponent : BodyComponentBase
 
     [Bind("container-background-color", BindType.Color)]
     public string ContainerBackgroundColor;
+
+    [Bind("color--dark", BindType.Color)]
+    public string? ColorDark;
+
+    [Bind("container-background-color--dark", BindType.Color)]
+    public string? ContainerBackgroundColorDark;
 
     [Bind("container-border-radius")]
     public string? ContainerBorderRadius;
@@ -89,8 +98,31 @@ public partial class SocialComponent : BodyComponentBase
     [Bind("vertical-align", BindType.VerticalAlign)]
     public string? VerticalAlign;
 
+    public IHtmlClassRenderer RenderContainerClasses(IHtmlClassRenderer element, GlobalContext context)
+    {
+        RegisterModifierClasses(context);
+
+        return element.Class(CssClass).Class(containerDarkClass);
+    }
+
+    private void RegisterModifierClasses(GlobalContext context)
+    {
+        if (hasModifierClasses)
+        {
+            return;
+        }
+
+        hasModifierClasses = true;
+
+        containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
+
+        Modifiers.EmitDark(context);
+    }
+
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        RegisterModifierClasses(context);
+
         if (Mode == "horizontal")
         {
             RenderHorizontal(renderer, context);
@@ -179,6 +211,7 @@ public partial class SocialComponent : BodyComponentBase
         add("border", Border);
         add("border-radius", BorderRadius);
         add("color", Color);
+        add("color--dark", ColorDark);
         add("font-family", FontFamily);
         add("font-size", FontSize);
         add("font-style", FontStyle);

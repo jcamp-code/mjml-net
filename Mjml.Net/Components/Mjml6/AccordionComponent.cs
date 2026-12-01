@@ -4,8 +4,12 @@ using Mjml.Net.Helpers;
 
 namespace Mjml.Net.Components.Mjml6;
 
-public partial class AccordionComponent : BodyComponentBase
+public partial class AccordionComponent : BodyComponentBase, IContainerClasses
 {
+    private bool hasModifierClasses;
+    private string? containerDarkClass;
+    private string? borderDarkClass;
+
     private static readonly AllowedParents Parents =
     [
         "mj-column",
@@ -25,8 +29,14 @@ public partial class AccordionComponent : BodyComponentBase
     [Bind("border", BindType.String)]
     public string Border = "2px solid black";
 
+    [Bind("border-color--dark", BindType.Color)]
+    public string? BorderColorDark;
+
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
+
+    [Bind("container-background-color--dark", BindType.Color)]
+    public string? ContainerBackgroundColorDark;
 
     [Bind("container-border-radius")]
     public string? ContainerBorderRadius;
@@ -49,6 +59,9 @@ public partial class AccordionComponent : BodyComponentBase
     [Bind("icon-unwrapped-url", BindType.String)]
     public string IconUnwrappedUrl = "https://i.imgur.com/w4uTygT.png";
 
+    [Bind("icon-unwrapped-url--dark", BindType.String)]
+    public string? IconUnwrappedUrlDark;
+
     [Bind("icon-width", BindType.PixelsOrPercent)]
     public string IconWidth = "32px";
 
@@ -57,6 +70,9 @@ public partial class AccordionComponent : BodyComponentBase
 
     [Bind("icon-wrapped-url", BindType.String)]
     public string IconWrappedUrl = "https://i.imgur.com/bIXv1bk.png";
+
+    [Bind("icon-wrapped-url--dark", BindType.String)]
+    public string? IconWrappedUrlDark;
 
     [Bind("padding", BindType.FourPixelsOrPercent)]
     public string Padding = "10px 25px";
@@ -76,8 +92,32 @@ public partial class AccordionComponent : BodyComponentBase
     [Bind("role")]
     public string? Role;
 
+    public IHtmlClassRenderer RenderContainerClasses(IHtmlClassRenderer element, GlobalContext context)
+    {
+        RegisterModifierClasses(context);
+
+        return element.Class(CssClass).Class(containerDarkClass);
+    }
+
+    private void RegisterModifierClasses(GlobalContext context)
+    {
+        if (hasModifierClasses)
+        {
+            return;
+        }
+
+        hasModifierClasses = true;
+
+        containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
+        borderDarkClass = Modifiers.Dark(context, "border-color", BorderColorDark);
+
+        Modifiers.EmitDark(context);
+    }
+
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        RegisterModifierClasses(context);
+
         // MJML renders the styles of the accordion in their own style element.
         context.SetGlobalData(ComponentName, new Style(HeadStyle) { IsTyped = true });
 
@@ -88,6 +128,7 @@ public partial class AccordionComponent : BodyComponentBase
             .Attr("aria-label", AriaLabel)
             .Attr("aria-roledescription", AriaRoledescription)
             .Class("mj-accordion")
+            .Class(borderDarkClass)
             .Style("width", "100%")
             .Style("border-collapse", "collapse")
             .Style("border", Border)
@@ -130,6 +171,9 @@ public partial class AccordionComponent : BodyComponentBase
     public override void AddInheritingAttributes(Action<string, string?> add)
     {
         add("border", Border);
+        add("border-color--dark", BorderColorDark);
+        add("icon-wrapped-url--dark", IconWrappedUrlDark);
+        add("icon-unwrapped-url--dark", IconUnwrappedUrlDark);
         add("icon-align", IconAlign);
         add("icon-height", IconHeight);
         add("icon-position", IconPosition);

@@ -3,8 +3,12 @@ using Mjml.Net.Helpers;
 
 namespace Mjml.Net.Components.Mjml6;
 
-public partial class NavbarComponent : BodyComponentBase
+public partial class NavbarComponent : BodyComponentBase, IContainerClasses
 {
+    private bool hasModifierClasses;
+    private string? containerDarkClass;
+    private string? icoColorDarkClass;
+
     private static readonly AllowedParents Parents =
     [
         "mj-column",
@@ -27,6 +31,9 @@ public partial class NavbarComponent : BodyComponentBase
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
 
+    [Bind("container-background-color--dark", BindType.Color)]
+    public string? ContainerBackgroundColorDark;
+
     [Bind("container-border-radius")]
     public string? ContainerBorderRadius;
 
@@ -41,6 +48,9 @@ public partial class NavbarComponent : BodyComponentBase
 
     [Bind("ico-close", BindType.String)]
     public string IcoClose = "&#8855;";
+
+    [Bind("ico-color--dark", BindType.Color)]
+    public string? IcoColorDark;
 
     [Bind("ico-color", BindType.Color)]
     public string IcoColor = "#000000";
@@ -96,8 +106,30 @@ public partial class NavbarComponent : BodyComponentBase
     [Bind("padding-top", BindType.PixelsOrPercent)]
     public string? PaddingTop;
 
+    public IHtmlClassRenderer RenderContainerClasses(IHtmlClassRenderer element, GlobalContext context)
+    {
+        RegisterModifierClasses(context);
+
+        return element.Class(CssClass).Class(containerDarkClass);
+    }
+
+    private void RegisterModifierClasses(GlobalContext context)
+    {
+        if (hasModifierClasses)
+        {
+            return;
+        }
+
+        hasModifierClasses = true;
+
+        containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
+        icoColorDarkClass = Modifiers.Dark(context, "color", IcoColorDark);
+    }
+
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        RegisterModifierClasses(context);
+
         if (Hamburger == "hamburger")
         {
             // MJML 6 only adds the styles when they are needed.
@@ -105,6 +137,8 @@ public partial class NavbarComponent : BodyComponentBase
 
             RenderHamburger(renderer, context);
         }
+
+        Modifiers.EmitDark(context);
 
         renderer.StartElement("div")
             .Attr("role", Role)
@@ -169,6 +203,7 @@ public partial class NavbarComponent : BodyComponentBase
             .Attr("for", key)
             .Attr("align", IcoAlign)
             .Class("mj-menu-label")
+            .Class(icoColorDarkClass)
             .Style("display", "block")
             .Style("cursor", "pointer")
             .Style("user-select", "none")

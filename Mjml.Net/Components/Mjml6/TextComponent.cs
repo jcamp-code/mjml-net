@@ -2,8 +2,12 @@
 
 namespace Mjml.Net.Components.Mjml6;
 
-public partial class TextComponent : BodyComponentBase
+public partial class TextComponent : BodyComponentBase, IContainerClasses
 {
+    private bool hasModifierClasses;
+    private string? containerDarkClass;
+    private string? colorDarkClass;
+
     private static readonly AllowedParents Parents =
     [
         "mj-column",
@@ -22,8 +26,14 @@ public partial class TextComponent : BodyComponentBase
     [Bind("color", BindType.Color)]
     public string Color = "#000000";
 
+    [Bind("color--dark", BindType.Color)]
+    public string? ColorDark;
+
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
+
+    [Bind("container-background-color--dark", BindType.Color)]
+    public string? ContainerBackgroundColorDark;
 
     [Bind("container-border-radius")]
     public string? ContainerBorderRadius;
@@ -76,8 +86,32 @@ public partial class TextComponent : BodyComponentBase
     [Bind("vertical-align", BindType.VerticalAlign)]
     public string? VerticalAlign;
 
+    public IHtmlClassRenderer RenderContainerClasses(IHtmlClassRenderer element, GlobalContext context)
+    {
+        RegisterModifierClasses(context);
+
+        return element.Class(CssClass).Class(containerDarkClass);
+    }
+
+    private void RegisterModifierClasses(GlobalContext context)
+    {
+        if (hasModifierClasses)
+        {
+            return;
+        }
+
+        hasModifierClasses = true;
+
+        containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
+        colorDarkClass = Modifiers.Dark(context, "color", ColorDark);
+
+        Modifiers.EmitDark(context);
+    }
+
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        RegisterModifierClasses(context);
+
         var height = Height;
 
         var normalizeElements = ListNormalizer.ParseElements(NormalizeElements);
@@ -125,6 +159,7 @@ public partial class TextComponent : BodyComponentBase
     private void RenderTextContent(IHtmlRenderer renderer, ListElements normalizeElements)
     {
         renderer.StartElement("div")
+            .Class(colorDarkClass)
             .Class(normalizeElements != ListElements.None ? "normalize" : null)
             .Style("font-family", FontFamily)
             .Style("font-size", FontSize)

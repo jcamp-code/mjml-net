@@ -5,8 +5,13 @@ using Mjml.Net.Extensions;
 
 namespace Mjml.Net.Components.Mjml6;
 
-public partial class ButtonComponent : BodyComponentBase
+public partial class ButtonComponent : BodyComponentBase, IContainerClasses
 {
+    private bool hasModifierClasses;
+    private string? containerDarkClass;
+    private string? buttonDarkClass;
+    private string? contentDarkClass;
+
     private static readonly AllowedParents Parents =
     [
         "mj-hero",
@@ -25,8 +30,26 @@ public partial class ButtonComponent : BodyComponentBase
     [Bind("background-color", BindType.Color)]
     public string BackgroundColor = "#414141";
 
+    [Bind("background-color--dark", BindType.Color)]
+    public string? BackgroundColorDark;
+
     [Bind("border")]
     public string Border = "none";
+
+    [Bind("border-color--dark", BindType.Color)]
+    public string? BorderColorDark;
+
+    [Bind("border-bottom-color--dark", BindType.Color)]
+    public string? BorderBottomColorDark;
+
+    [Bind("border-left-color--dark", BindType.Color)]
+    public string? BorderLeftColorDark;
+
+    [Bind("border-right-color--dark", BindType.Color)]
+    public string? BorderRightColorDark;
+
+    [Bind("border-top-color--dark", BindType.Color)]
+    public string? BorderTopColorDark;
 
     [Bind("border-bottom")]
     public string? BorderBottom;
@@ -46,8 +69,14 @@ public partial class ButtonComponent : BodyComponentBase
     [Bind("color", BindType.Color)]
     public string Color = "#ffffff";
 
+    [Bind("color--dark", BindType.Color)]
+    public string? ColorDark;
+
     [Bind("container-background-color", BindType.Color)]
     public string? ContainerBackgroundColor;
+
+    [Bind("container-background-color--dark", BindType.Color)]
+    public string? ContainerBackgroundColorDark;
 
     [Bind("container-border-radius")]
     public string? ContainerBorderRadius;
@@ -136,8 +165,48 @@ public partial class ButtonComponent : BodyComponentBase
     [Bind("width", BindType.PixelsOrPercent)]
     public string? Width;
 
+    public IHtmlClassRenderer RenderContainerClasses(IHtmlClassRenderer element, GlobalContext context)
+    {
+        RegisterModifierClasses(context);
+
+        return element.Class(CssClass).Class(containerDarkClass);
+    }
+
+    private void RegisterModifierClasses(GlobalContext context)
+    {
+        if (hasModifierClasses)
+        {
+            return;
+        }
+
+        hasModifierClasses = true;
+
+        containerDarkClass = Modifiers.Dark(context, "background-color", ContainerBackgroundColorDark);
+        buttonDarkClass = Modifiers.Dark(context,
+        [
+            new ModifierDeclaration("background-color", BackgroundColorDark),
+            new ModifierDeclaration("border-color", BorderColorDark),
+            new ModifierDeclaration("border-top-color", SectionComponent.SideColor(BorderTopColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-bottom-color", SectionComponent.SideColor(BorderBottomColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-left-color", SectionComponent.SideColor(BorderLeftColorDark, BorderColorDark)),
+            new ModifierDeclaration("border-right-color", SectionComponent.SideColor(BorderRightColorDark, BorderColorDark))
+        ]);
+
+        // The content gets a border in the background color.
+        contentDarkClass = Modifiers.Dark(context,
+        [
+            new ModifierDeclaration("background-color", BackgroundColorDark),
+            new ModifierDeclaration("border-color", BackgroundColorDark),
+            new ModifierDeclaration("color", ColorDark)
+        ]);
+
+        Modifiers.EmitDark(context);
+    }
+
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        RegisterModifierClasses(context);
+
         renderer.StartElement("table")
             .Attr("border", "0")
             .Attr("cellpadding", "0")
@@ -153,6 +222,7 @@ public partial class ButtonComponent : BodyComponentBase
             .Attr("bgcolor", BackgroundColor == "none" ? null : BackgroundColor)
             .Attr("role", "none")
             .Attr("valign", VerticalAlign)
+            .Class(buttonDarkClass)
             .Style("border", Border)
             .Style("border-bottom", BorderBottom)
             .Style("border-left", BorderLeft)
@@ -179,6 +249,8 @@ public partial class ButtonComponent : BodyComponentBase
 
     protected void RenderButton(IHtmlRenderer renderer, GlobalContext context)
     {
+        RegisterModifierClasses(context);
+
         var buttonHtmlTag = !string.IsNullOrEmpty(Href) ? "a" : "p";
 
         renderer.StartElement(buttonHtmlTag)
@@ -187,6 +259,7 @@ public partial class ButtonComponent : BodyComponentBase
             .Attr("rel", Rel)
             .Attr("title", Title)
             .Attr("target", !string.IsNullOrEmpty(Href) ? Target : null)
+            .Class(contentDarkClass)
             .Style("display", IsMultiline() ? "inline-block" : "block")
             .StyleIfNumber("width", CalculateButtonWidth(), "px")
             .Style("background", BackgroundColor)

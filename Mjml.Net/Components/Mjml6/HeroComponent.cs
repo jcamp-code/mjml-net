@@ -10,6 +10,10 @@ public partial class HeroComponent : BodyComponentBase
         "mj-wrapper"
     ];
 
+    private string? backgroundDarkClass;
+    private string? backgroundImageDarkClass;
+    private string? innerBackgroundDarkClass;
+
     public override AllowedParents? AllowedParents => Parents;
 
     public override string ComponentName => "mj-hero";
@@ -26,6 +30,9 @@ public partial class HeroComponent : BodyComponentBase
     [Bind("background-color")]
     public string BackgroundColor = "#ffffff";
 
+    [Bind("background-color--dark", BindType.Color)]
+    public string? BackgroundColorDark;
+
     [Bind("background-height", BindType.PixelsOrPercent)]
     public string? BackgroundHeight;
 
@@ -38,6 +45,9 @@ public partial class HeroComponent : BodyComponentBase
     [Bind("background-width", BindType.PixelsOrPercent)]
     public string? BackgroundWidth;
 
+    [Bind("background-url--dark")]
+    public string? BackgroundUrlDark;
+
     [Bind("border-radius")]
     public string? BorderRadius;
 
@@ -46,6 +56,9 @@ public partial class HeroComponent : BodyComponentBase
 
     [Bind("inner-background-color", BindType.Color)]
     public string? InnerBackgroundColor;
+
+    [Bind("inner-background-color--dark", BindType.Color)]
+    public string? InnerBackgroundColorDark;
 
     [Bind("inner-padding", BindType.FourPixelsOrPercent)]
     public string? InnerPadding;
@@ -112,6 +125,16 @@ public partial class HeroComponent : BodyComponentBase
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        // Like MJML, all dark classes are registered at once, before the children are rendered.
+        backgroundDarkClass = Modifiers.Dark(context, "background-color", BackgroundColorDark);
+        backgroundImageDarkClass = BackgroundUrlDark != null ? Modifiers.Dark(context, "background-image", $"url({Modifiers.JsonString(BackgroundUrlDark)})") : null;
+        innerBackgroundDarkClass = Modifiers.Dark(context, "background-color", InnerBackgroundColorDark);
+
+        if (backgroundDarkClass != null || backgroundImageDarkClass != null || innerBackgroundDarkClass != null)
+        {
+            Modifiers.EmitDark(context);
+        }
+
         var backgroundHeight = UnitParser.Parse(BackgroundHeight);
         var backgroundWidth = UnitParser.Parse(BackgroundWidth);
         var backgroundString = BackgroundColor;
@@ -192,6 +215,8 @@ public partial class HeroComponent : BodyComponentBase
 
             renderer.StartElement("td") // Style: hero
                 .Attr("background", BackgroundUrl)
+                .Class(backgroundDarkClass)
+                .Class(backgroundImageDarkClass)
                 .Style("background", backgroundString)
                 .Style("background-position", BackgroundPosition)
                 .Style("background-repeat", "no-repeat")
@@ -220,6 +245,8 @@ public partial class HeroComponent : BodyComponentBase
             renderer.StartElement("td") // Style: hero
                 .Attr("background", BackgroundUrl)
                 .Attr("height", $"{height}")
+                .Class(backgroundDarkClass)
+                .Class(backgroundImageDarkClass)
                 .Style("background", backgroundString)
                 .Style("background-position", BackgroundPosition)
                 .Style("background-repeat", "no-repeat")
@@ -282,6 +309,7 @@ public partial class HeroComponent : BodyComponentBase
         renderer.StartElement("div") // Style: inner-div
             .Attr("align", Align)
             .Class("mj-hero-content")
+            .Class(innerBackgroundDarkClass)
             .Style("background-color", InnerBackgroundColor)
             .Style("float", Align)
             .Style("margin", "0px auto")
@@ -323,10 +351,15 @@ public partial class HeroComponent : BodyComponentBase
 
                 renderer.StartElement("tr");
 
-                renderer.StartElement("td")
+                var tdElement = renderer.StartElement("td")
                     .Attr("align", child.GetAttribute("align"))
-                    .Attr("background", backgroundColor)
-                    .Class(child.GetAttribute("css-class"))
+                    .Attr("background", backgroundColor);
+
+                var classElement = child is IContainerClasses container
+                    ? container.RenderContainerClasses(tdElement, context)
+                    : tdElement.Class(child.GetAttribute("css-class"));
+
+                classElement
                     .Style("background", backgroundColor)
                     .Style("font-size", "0px")
                     .Style("padding", child.GetAttribute("padding"))

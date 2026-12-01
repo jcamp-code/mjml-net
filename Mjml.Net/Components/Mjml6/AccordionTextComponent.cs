@@ -19,11 +19,17 @@ public partial class AccordionTextComponent : BodyComponentBase
     [Bind("background-color", BindType.Color)]
     public string? BackgroundColor;
 
+    [Bind("background-color--dark", BindType.Color)]
+    public string? BackgroundColorDark;
+
     [Bind("border", BindType.String)]
     public string? Border;
 
     [Bind("color", BindType.Color)]
     public string? Color;
+
+    [Bind("color--dark", BindType.Color)]
+    public string? ColorDark;
 
     [Bind("font-family", BindType.String)]
     public string? FontFamily;
@@ -60,6 +66,17 @@ public partial class AccordionTextComponent : BodyComponentBase
 
     public override void Render(IHtmlRenderer renderer, GlobalContext context)
     {
+        var contentDarkClass = Modifiers.Dark(context,
+        [
+            new ModifierDeclaration("background-color", BackgroundColorDark),
+            new ModifierDeclaration("color", ColorDark)
+        ]);
+
+        // The border is inherited from the element and rendered on the table.
+        var borderDarkClass = Modifiers.Dark(context, "border-bottom-color", GetAttribute("border-color--dark"));
+
+        Modifiers.EmitDark(context);
+
         renderer.StartElement("div")
             .Class("mj-accordion-content");
 
@@ -67,6 +84,7 @@ public partial class AccordionTextComponent : BodyComponentBase
             .Attr("cellspacing", "0")
             .Attr("cellpadding", "0")
             .Attr("role", Role)
+            .Class(borderDarkClass)
             .Style("width", "100%")
             .StyleIf("border-bottom", AccordionComponent.HasBorder(Border), Border);
 
@@ -74,6 +92,7 @@ public partial class AccordionTextComponent : BodyComponentBase
 
         renderer.StartElement("td") // Style td
             .Class(CssClass)
+            .Class(contentDarkClass)
             .Style("background", BackgroundColor)
             .Style("font-family", AccordionElementComponent.ResolveFontFamily(this, FontFamily))
             .Style("font-size", FontSize)

@@ -65,5 +65,10 @@ public abstract class ValidatorBase : IValidator
         }
 
         Validate(root, null);
+
+        if (root is Components.Mjml6.RootComponent mjml6Root && !string.Equals(mjml6Root.SupportDarkMode, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            DarkModeValidator.Validate(root, context.Renderer, errors);
+        }
     }
 }
