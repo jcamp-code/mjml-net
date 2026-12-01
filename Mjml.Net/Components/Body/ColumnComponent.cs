@@ -180,7 +180,29 @@ public partial class ColumnComponent : BodyComponentBase
             return Width;
         }
 
-        return FormattableString.Invariant($"{CurrentWidth.Value / (int)containerWidth * 100}%");
+        return FormattableString.Invariant($"{NormalizeUnitValue(CurrentWidth.Value / (int)containerWidth * 100)}%");
+    }
+
+    public string GetWidthAsPixel()
+    {
+        // MJML 5 rounds the width of the Outlook cell to whole pixels.
+        if (CurrentWidth.Unit == Unit.Percent)
+        {
+            return FormattableString.Invariant($"{NormalizePxValue(containerWidth * CurrentWidth.Value / 100)}px");
+        }
+
+        return FormattableString.Invariant($"{NormalizePxValue(CurrentWidth.Value)}px");
+    }
+
+    private static double NormalizeUnitValue(double value)
+    {
+        return Math.Round(value, 6, MidpointRounding.AwayFromZero);
+    }
+
+    private static double NormalizePxValue(double value)
+    {
+        // Math.round in JavaScript rounds halves up.
+        return Math.Floor(value + 0.5);
     }
 
     private void RenderColumn(IHtmlRenderer renderer, GlobalContext context)
