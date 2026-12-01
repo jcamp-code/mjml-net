@@ -36,7 +36,7 @@ public interface IComponent
 
     void AddChild(IComponent child);
 
-    void AddChild(InnerTextOrHtml rawXml);
+    void AddChild(InnerTextOrHtml rawInput);
 
     void Render(IHtmlRenderer renderer, GlobalContext context);
 

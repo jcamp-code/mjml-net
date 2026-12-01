@@ -6,7 +6,7 @@ public interface IBuffer : IDisposable
 {
     bool IsEmpty { get; }
 
-    int AppendToAndDispose(StringBuilder sb);
+    int AppendToAndDispose(StringBuilder target);
 
     string ToText();
 }

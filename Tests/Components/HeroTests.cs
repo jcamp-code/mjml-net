@@ -27,7 +27,7 @@ public class HeroTests
 
         var (result, _) = TestHelper.Render(source);
 
-        AssertHelpers.HtmlFileAssert("Components.Outputs.Hero.html", result);
+        AssertHelpers.HtmlFileAssert("Components.Outputs.HeroWithoutWidthUnit.html", result);
     }
 
     [Fact]
