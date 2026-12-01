@@ -33,9 +33,6 @@ public partial class HeroComponent : BodyComponentBase
     [Bind("border-radius")]
     public string? BorderRadius;
 
-    [Bind("container-background-color", BindType.Color)]
-    public string? ContainerBackgroundColor;
-
     [Bind("height", BindType.PixelsOrPercent)]
     public string Height = "0px";
 
@@ -233,6 +230,9 @@ public partial class HeroComponent : BodyComponentBase
 
     private void RenderContent(IHtmlRenderer renderer, GlobalContext context)
     {
+        // Like the children, the Outlook table excludes the horizontal padding of the hero.
+        var innerWidth = (int)(ActualWidth - UnitParser.Parse(PaddingLeft).Value - UnitParser.Parse(PaddingRight).Value);
+
         renderer.StartConditional("<!--[if mso | IE]>");
         {
             renderer.StartElement("table") // Style: outlook-inner-table
@@ -240,8 +240,8 @@ public partial class HeroComponent : BodyComponentBase
                 .Attr("border", "0")
                 .Attr("cellpadding", "0")
                 .Attr("cellspacing", "0")
-                .Attr("width", $"{ActualWidth}")
-                .Style("width", $"{ActualWidth}px");
+                .Attr("width", $"{innerWidth}")
+                .Style("width", $"{innerWidth}px");
 
             renderer.StartElement("tr");
 
@@ -261,7 +261,12 @@ public partial class HeroComponent : BodyComponentBase
             .Style("background-color", InnerBackgroundColor)
             .Style("float", Align)
             .Style("margin", "0px auto")
-            .Style("width", Width);
+            .Style("width", Width)
+            .Style("padding", InnerPadding)
+            .Style("padding-bottom", InnerPaddingBottom)
+            .Style("padding-left", InnerPaddingLeft)
+            .Style("padding-right", InnerPaddingRight)
+            .Style("padding-top", InnerPaddingTop);
 
         renderer.StartElement("table") // Style: inner-table
             .Attr("border", "0")

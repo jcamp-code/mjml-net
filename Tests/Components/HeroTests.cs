@@ -73,4 +73,22 @@ public class HeroTests
 
         AssertHelpers.HtmlFileAssert("Components.Outputs.HeroFixedHeight.html", result);
     }
+
+    [Fact]
+    public void Should_render_hero_inner_padding_for_all_clients()
+    {
+        var source = """
+            <mj-hero padding="10px 40px" inner-padding="20px 30px">
+                <mj-text>Hero</mj-text>
+            </mj-hero>
+            """;
+
+        var (result, _) = TestHelper.Render(source);
+
+        // The inner padding applies to the content div, not only the Outlook cell.
+        Assert.Contains(@"class=""mj-hero-content""  style=""margin:0px auto;padding:20px 30px;", result, StringComparison.Ordinal);
+
+        // The Outlook table excludes the horizontal padding of the hero.
+        Assert.Contains(@"width=""520"" style=""width:520px;""", result, StringComparison.Ordinal);
+    }
 }
