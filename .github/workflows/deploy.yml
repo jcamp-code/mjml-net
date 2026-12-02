@@ -1,16 +1,22 @@
 name: Build and Push to Nuget
 
-on: [push, pull_request]
+# Every push and pull request builds, tests and packs. Only a pushed v* tag publishes to nuget.org.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    permissions:
-      id-token: write  # enable GitHub OIDC token issuance for this job
     runs-on: ubuntu-latest
-        
+
     steps:
     - uses: actions/checkout@v7
- 
+
     - name: setup dotnet
       uses: actions/setup-dotnet@v6
       with:
@@ -30,19 +36,59 @@ jobs:
       run: |
         dotnet test --filter Category!=Dependencies
 
+    # Only the two library packages (and their .snupkg symbol packages) end up in artifacts/.
     - name: pack
       run: |
-        dotnet pack Mjml.Net -c Release
-        dotnet pack Mjml.Net.PostProcessors -c Release
+        dotnet pack Mjml.Net -c Release -o artifacts -p:ContinuousIntegrationBuild=true
+        dotnet pack Mjml.Net.PostProcessors -c Release -o artifacts -p:ContinuousIntegrationBuild=true
+
+    - name: upload packages
+      uses: actions/upload-artifact@v7
+      with:
+        name: packages
+        path: artifacts/
+        if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      id-token: write  # enable GitHub OIDC token issuance for trusted publishing
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: download packages
+      uses: actions/download-artifact@v8
+      with:
+        name: packages
+        path: artifacts
+
+    - name: setup dotnet
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+
+    # The tag must match the <Version> in Directory.Build.props, e.g. v5.0.0 for 5.0.0.
+    - name: check version
+      run: |
+        version="${GITHUB_REF_NAME#v}"
+        for id in jcamp.MjmlNet jcamp.MjmlNet.PostProcessors; do
+          if [ ! -f "artifacts/$id.$version.nupkg" ] || [ ! -f "artifacts/$id.$version.snupkg" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the packed version, artifacts/$id.$version.nupkg or .snupkg is missing."
+            ls artifacts
+            exit 1
+          fi
+        done
+        echo "VERSION=$version" >> "$GITHUB_ENV"
 
     - name: publish_login
-      if: github.event_name != 'pull_request' && github.ref_name == 'main'
       uses: NuGet/login@v1
       id: publish_login
       with:
         user: ${{ secrets.NUGET_USER }}
 
+    # Pushing a .nupkg also pushes the .snupkg next to it. --skip-duplicate makes a rerun of the same tag a no-op.
     - name: publish
-      if: github.event_name != 'pull_request' && github.ref_name == 'main'
       run: |
-        dotnet nuget push **/*.nupkg --source 'https://api.nuget.org/v3/index.json' --skip-duplicate --api-key ${{steps.publish_login.outputs.NUGET_API_KEY}} 
+        dotnet nuget push "artifacts/jcamp.MjmlNet.$VERSION.nupkg" --source 'https://api.nuget.org/v3/index.json' --skip-duplicate --api-key ${{ steps.publish_login.outputs.NUGET_API_KEY }}
+        dotnet nuget push "artifacts/jcamp.MjmlNet.PostProcessors.$VERSION.nupkg" --source 'https://api.nuget.org/v3/index.json' --skip-duplicate --api-key ${{ steps.publish_login.outputs.NUGET_API_KEY }}

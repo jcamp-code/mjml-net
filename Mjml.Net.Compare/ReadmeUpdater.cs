@@ -2,8 +2,9 @@ namespace Mjml.Net.Compare;
 
 public static class ReadmeUpdater
 {
-    private const string MarkerStart = "<!-- COMPARISON:START -->";
-    private const string MarkerEnd = "<!-- COMPARISON:END -->";
+    // Markdown comments, because nuget.org shows HTML comments in the packed README as text.
+    private const string MarkerStart = "[//]: # (COMPARISON:START)";
+    private const string MarkerEnd = "[//]: # (COMPARISON:END)";
 
     // On the first run, the section is inserted before this heading (or appended if it does not exist).
     private const string InsertBefore = "### BenchmarkDotNet";
@@ -11,7 +12,8 @@ public static class ReadmeUpdater
     public static async Task UpdateAsync(string path, string summary)
     {
         var readme = await File.ReadAllTextAsync(path);
-        var section = $"{MarkerStart}\n{summary.Trim()}\n{MarkerEnd}";
+        // The markers need blank lines around them, otherwise they become part of a paragraph.
+        var section = $"{MarkerStart}\n\n{summary.Trim()}\n\n{MarkerEnd}";
 
         var indexStart = readme.IndexOf(MarkerStart, StringComparison.Ordinal);
         var indexEnd = readme.IndexOf(MarkerEnd, StringComparison.Ordinal);
